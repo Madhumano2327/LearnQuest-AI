@@ -1,0 +1,275 @@
+
+{% extends "base.html" %}
+{% block title %}Interactive Playground | LearnQuest AI{% endblock %}
+{% block content %}
+
+<style>
+.playground-page { display:flex; flex-direction:column; gap:22px; }
+.playground-hero { padding:28px; border-radius:20px; background:linear-gradient(120deg,#edf2e8,#f8f6ed); border:1px solid #e3e9dd; }
+.playground-hero h1 { color:#294333; font-size:27px; margin:8px 0; }
+.playground-hero p { color:#718075; font-size:14px; line-height:1.7; }
+.playground-eyebrow { color:#65836a; font-size:11px; font-weight:800; letter-spacing:2px; }
+.playground-workspace { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:18px; align-items:start; }
+.playground-panel,.side-panel { background:#fff; border:1px solid #e7ebe4; border-radius:18px; padding:22px; min-width:0; }
+.playground-toolbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
+.playground-toolbar h3,.side-panel h3 { color:#304737; font-size:16px; font-weight:800; }
+.language-select { padding:10px 13px; border:1px solid #dce5d9; border-radius:10px; background:#f8faf6; color:#304737; font-weight:700; outline:none; }
+.editor-label { display:block; color:#617365; font-size:12px; font-weight:800; margin:16px 0 9px; }
+.code-editor { width:100%; min-height:350px; resize:vertical; border:1px solid #33483a; border-radius:13px; padding:18px; background:#17251d; color:#e5f0e7; font-family:Consolas,monospace; font-size:13px; line-height:1.7; outline:none; tab-size:4; }
+.code-editor:focus { border-color:#83a789; box-shadow:0 0 0 3px #e8f0e7; }
+.input-editor { width:100%; min-height:95px; resize:vertical; border:1px solid #dce5d9; border-radius:11px; padding:13px; background:#fafbf8; color:#304737; font-family:Consolas,monospace; font-size:13px; outline:none; }
+.playground-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:17px; }
+.pg-btn { border:0; border-radius:10px; padding:11px 17px; font-size:13px; font-weight:800; cursor:pointer; transition:.2s; }
+.pg-run { background:#426b4b; color:white; }
+.pg-run:hover { background:#31563a; }
+.pg-run:disabled { opacity:.6; cursor:wait; }
+.pg-secondary { background:#edf2e9; color:#47644c; }
+.pg-secondary:hover { background:#e1eadc; }
+.output-area { margin-top:22px; background:#17251d; border-radius:13px; overflow:hidden; }
+.output-heading { padding:13px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #34483a; }
+.output-heading h3 { color:#e7efe7; font-size:13px; }
+.output-status { font-size:11px; color:#a7c7a9; }
+.code-output { min-height:115px; padding:17px; color:#dceadd; font-family:Consolas,monospace; font-size:13px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
+.side-panel { display:flex; flex-direction:column; gap:15px; }
+.side-panel p { color:#7a887d; font-size:12px; line-height:1.7; }
+.language-item { padding:12px; border:1px solid #edf0e9; border-radius:11px; display:flex; align-items:center; gap:11px; }
+.language-icon { width:34px; height:34px; display:grid; place-items:center; background:#edf3e9; border-radius:9px; font-weight:800; color:#426b4b; }
+.language-item strong { display:block; font-size:12px; color:#3b5140; }
+.language-item small { color:#8a968c; font-size:10px; }
+.example-btn { text-align:left; width:100%; padding:10px 12px; border:1px solid #e7ece4; background:#fafbf8; border-radius:9px; color:#526b56; font-size:12px; font-weight:700; cursor:pointer; }
+.example-btn:hover { background:#edf3e9; }
+.pg-note { color:#8a968c; font-size:11px; line-height:1.7; }
+@media(max-width:900px) { .playground-workspace { grid-template-columns:1fr; } }
+</style>
+
+<div class="playground-page">
+
+    <section class="playground-hero">
+        <div class="playground-eyebrow">EXPERIMENT • BUILD • EXECUTE</div>
+        <h1>Interactive Code Playground</h1>
+        <p>Write code in different programming languages, provide custom input, execute your program and explore the output.</p>
+    </section>
+
+    <div class="playground-workspace">
+
+        <section class="playground-panel">
+
+            <div class="playground-toolbar">
+                <h3>⌨️ Code Editor</h3>
+
+                <select id="languageSelect" class="language-select">
+                    <option value="python">Python 3</option>
+                    <option value="java">Java</option>
+                    <option value="c">C</option>
+                    <option value="cpp">C++</option>
+                    <option value="javascript">JavaScript</option>
+                </select>
+            </div>
+
+            <label class="editor-label" for="codeEditor">YOUR SOURCE CODE</label>
+
+            <textarea id="codeEditor" class="code-editor" spellcheck="false">name = input()
+print("Hello", name)
+print(10 + 20)</textarea>
+
+            <label class="editor-label" for="customInput">CUSTOM INPUT (STDIN)</label>
+
+            <textarea id="customInput" class="input-editor" spellcheck="false" placeholder="Enter your program input here...">Learner</textarea>
+
+            <div class="playground-actions">
+                <button type="button" class="pg-btn pg-run" id="runCode">▶ Run Code</button>
+                <button type="button" class="pg-btn pg-secondary" id="resetCode">↺ Reset</button>
+                <button type="button" class="pg-btn pg-secondary" id="clearOutput">Clear Output</button>
+            </div>
+
+            <div class="output-area">
+                <div class="output-heading">
+                    <h3>Terminal Output</h3>
+                    <span class="output-status" id="outputStatus">● Ready</span>
+                </div>
+                <pre class="code-output" id="codeOutput">Your program output will appear here...</pre>
+            </div>
+
+            <p class="pg-note">
+                Code is executed in an external sandboxed execution service.
+                Do not enter passwords, API keys or other sensitive information.
+            </p>
+
+        </section>
+
+        <aside class="side-panel">
+
+            <div>
+                <h3>🌐 Supported Languages</h3>
+                <p>Choose a language and write your program.</p>
+            </div>
+
+            <div class="language-item">
+                <div class="language-icon">Py</div>
+                <div><strong>Python 3</strong><small>Input, loops, functions</small></div>
+            </div>
+
+            <div class="language-item">
+                <div class="language-icon">Ja</div>
+                <div><strong>Java</strong><small>Scanner, classes, methods</small></div>
+            </div>
+
+            <div class="language-item">
+                <div class="language-icon">C</div>
+                <div><strong>C</strong><small>scanf, printf, arrays</small></div>
+            </div>
+
+            <div class="language-item">
+                <div class="language-icon">C++</div>
+                <div><strong>C++</strong><small>cin, cout, functions</small></div>
+            </div>
+
+            <div class="language-item">
+                <div class="language-icon">JS</div>
+                <div><strong>JavaScript</strong><small>Console, variables, functions</small></div>
+            </div>
+
+            <div>
+                <h3>✨ Quick Examples</h3>
+                <p>Load a starter program into your editor.</p>
+                <button class="example-btn" onclick="loadExample('hello')">👋 Hello World</button>
+                <button class="example-btn" onclick="loadExample('sum')">➕ Add Two Numbers</button>
+                <button class="example-btn" onclick="loadExample('loop')">🔁 For Loop</button>
+                <button class="example-btn" onclick="loadExample('factorial')">🧮 Factorial</button>
+            </div>
+
+        </aside>
+
+    </div>
+</div>
+
+<script>
+const examples = {
+    python: {
+        hello: 'name = input()\nprint("Hello", name)',
+        sum: 'a = int(input())\nb = int(input())\nprint("Sum =", a + b)',
+        loop: 'for i in range(1, 6):\n    print(i)',
+        factorial: 'n = int(input())\nresult = 1\nfor i in range(1, n + 1):\n    result *= i\nprint("Factorial =", result)'
+    },
+    java: {
+        hello: 'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String name = sc.nextLine();\n        System.out.println("Hello " + name);\n    }\n}',
+        sum: 'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int a = sc.nextInt();\n        int b = sc.nextInt();\n        System.out.println("Sum = " + (a + b));\n    }\n}',
+        loop: 'public class Main {\n    public static void main(String[] args) {\n        for (int i = 1; i <= 5; i++) {\n            System.out.println(i);\n        }\n    }\n}',
+        factorial: 'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        long result = 1;\n        for (int i = 1; i <= n; i++) result *= i;\n        System.out.println("Factorial = " + result);\n    }\n}'
+    },
+    c: {
+        hello: '#include <stdio.h>\nint main() {\n    char name[100];\n    scanf("%99s", name);\n    printf("Hello %s\\n", name);\n    return 0;\n}',
+        sum: '#include <stdio.h>\nint main() {\n    int a, b;\n    scanf("%d %d", &a, &b);\n    printf("Sum = %d\\n", a + b);\n    return 0;\n}',
+        loop: '#include <stdio.h>\nint main() {\n    for (int i = 1; i <= 5; i++) {\n        printf("%d\\n", i);\n    }\n    return 0;\n}',
+        factorial: '#include <stdio.h>\nint main() {\n    int n;\n    long long result = 1;\n    scanf("%d", &n);\n    for (int i = 1; i <= n; i++) result *= i;\n    printf("Factorial = %lld\\n", result);\n    return 0;\n}'
+    },
+    cpp: {
+        hello: '#include <iostream>\nusing namespace std;\nint main() {\n    string name;\n    getline(cin, name);\n    cout << "Hello " << name << endl;\n    return 0;\n}',
+        sum: '#include <iostream>\nusing namespace std;\nint main() {\n    int a, b;\n    cin >> a >> b;\n    cout << "Sum = " << a + b << endl;\n    return 0;\n}',
+        loop: '#include <iostream>\nusing namespace std;\nint main() {\n    for (int i = 1; i <= 5; i++) {\n        cout << i << endl;\n    }\n    return 0;\n}',
+        factorial: '#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    long long result = 1;\n    cin >> n;\n    for (int i = 1; i <= n; i++) result *= i;\n    cout << "Factorial = " << result << endl;\n    return 0;\n}'
+    },
+    javascript: {
+        hello: 'const name = "Learner";\nconsole.log("Hello " + name);',
+        sum: 'const a = 10;\nconst b = 20;\nconsole.log("Sum =", a + b);',
+        loop: 'for (let i = 1; i <= 5; i++) {\n    console.log(i);\n}',
+        factorial: 'const n = 5;\nlet result = 1;\nfor (let i = 1; i <= n; i++) result *= i;\nconsole.log("Factorial =", result);'
+    }
+};
+
+const defaults = {
+    python: { code: examples.python.hello, input: "Learner" },
+    java: { code: examples.java.hello, input: "Learner" },
+    c: { code: examples.c.hello, input: "Learner" },
+    cpp: { code: examples.cpp.hello, input: "Learner" },
+    javascript: { code: examples.javascript.hello, input: "" }
+};
+
+const languageSelect = document.getElementById("languageSelect");
+const codeEditor = document.getElementById("codeEditor");
+const customInput = document.getElementById("customInput");
+const codeOutput = document.getElementById("codeOutput");
+const outputStatus = document.getElementById("outputStatus");
+const runButton = document.getElementById("runCode");
+
+languageSelect.addEventListener("change", function() {
+    const selected = defaults[this.value];
+    codeEditor.value = selected.code;
+    customInput.value = selected.input;
+    codeOutput.textContent = "Ready to run your " + this.value + " program.";
+    outputStatus.textContent = "● Ready";
+});
+
+function loadExample(type) {
+    const language = languageSelect.value;
+    codeEditor.value = examples[language][type];
+
+    customInput.value = type === "hello" ? "Learner" :
+        type === "sum" ? "10\n20" :
+        type === "factorial" ? "5" : "";
+
+    codeOutput.textContent = "Example loaded. Click Run Code.";
+    outputStatus.textContent = "● Example loaded";
+}
+
+document.getElementById("resetCode").addEventListener("click", function() {
+    const selected = defaults[languageSelect.value];
+    codeEditor.value = selected.code;
+    customInput.value = selected.input;
+    codeOutput.textContent = "Editor reset.";
+    outputStatus.textContent = "● Ready";
+});
+
+document.getElementById("clearOutput").addEventListener("click", function() {
+    codeOutput.textContent = "";
+    outputStatus.textContent = "● Cleared";
+});
+
+runButton.addEventListener("click", async function() {
+    const sourceCode = codeEditor.value;
+    const language = languageSelect.value;
+    const stdin = customInput.value;
+
+    if (!sourceCode.trim()) {
+        codeOutput.textContent = "Please write some code first.";
+        return;
+    }
+
+    runButton.disabled = true;
+    runButton.textContent = "⏳ Running...";
+    outputStatus.textContent = "● Executing";
+    codeOutput.textContent = "Your code is being executed. Please wait...";
+
+    try {
+        const response = await fetch("{{ url_for('run_code') }}", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                code: sourceCode,
+                language: language,
+                stdin: stdin
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.error || "Execution request failed.");
+        }
+
+        codeOutput.textContent = result.output || "(No output)";
+        outputStatus.textContent = result.success
+            ? "● Completed"
+            : "● " + (result.status || "Error");
+
+    } catch (error) {
+        codeOutput.textContent = "Error: " + error.message;
+        outputStatus.textContent = "● Failed";
+    } finally {
+        runButton.disabled = false;
+        runButton.textContent = "▶ Run Code";
+    }
+});
+</script>
+
+{% endblock %}

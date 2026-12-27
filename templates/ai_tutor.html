@@ -1,0 +1,174 @@
+
+{% extends "base.html" %}
+
+{% block title %}AI Assistant | LearnQuest{% endblock %}
+{% block page_heading %}AI Assistant{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/ai_tutor.css') }}">
+
+<div class="tutor-app" id="tutorApp"
+     data-chats-url="{{ url_for('ai_tutor.get_chats') }}"
+     data-create-url="{{ url_for('ai_tutor.create_chat') }}"
+     data-send-url="{{ url_for('ai_tutor.send_message') }}">
+
+    <aside class="tutor-history">
+
+        <div class="tutor-history-heading">
+            <div>
+                <span class="tutor-small-label">YOUR ASSISTANT</span>
+                <h2>Conversations</h2>
+            </div>
+
+            <button id="newChatBtn" class="new-chat-btn">
+                + New chat
+            </button>
+        </div>
+
+        <input id="chatSearch"
+               class="chat-search"
+               type="text"
+               placeholder="Search conversations...">
+
+        <div id="chatHistory" class="chat-history-list">
+            <div class="history-empty">Loading conversations...</div>
+        </div>
+
+        <div class="history-footer">
+            <span>✦</span>
+            <div>
+                <strong>LearnQuest AI</strong>
+                <small>Your everyday AI companion</small>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="tutor-main">
+
+        <header class="tutor-topbar">
+
+            <div class="tutor-brand">
+                <div class="tutor-brand-icon">✦</div>
+                <div>
+                    <h2>LearnQuest Assistant</h2>
+                    <p>Ask anything. Learn anything.</p>
+                </div>
+            </div>
+
+            <div class="tutor-status">
+                <span class="status-dot"></span>
+                AI Assistant
+            </div>
+
+        </header>
+
+        <section class="tutor-conversation" id="tutorConversation">
+
+            <div class="welcome-screen" id="welcomeScreen">
+
+                <div class="welcome-icon">✦</div>
+
+                <span class="tutor-small-label">YOUR PERSONAL AI ASSISTANT</span>
+
+                <h1>What can I help you with today?</h1>
+
+                <p>
+                    Ask me anything. From coding and studies to career,
+                    technology, writing, general knowledge and everyday doubts.
+                </p>
+
+                <div class="suggestion-grid">
+
+                    <button class="suggestion-card"
+                            data-prompt="Explain artificial intelligence in simple words with examples.">
+                        <span>🧠</span>
+                        <strong>Explain something</strong>
+                        <small>Understand any topic</small>
+                    </button>
+
+                    <button class="suggestion-card"
+                            data-prompt="Help me write a professional email.">
+                        <span>✍️</span>
+                        <strong>Writing help</strong>
+                        <small>Emails and messages</small>
+                    </button>
+
+                    <button class="suggestion-card"
+                            data-prompt="Give me a beginner-friendly Java coding example and explain it.">
+                        <span>💻</span>
+                        <strong>Coding help</strong>
+                        <small>Code and debugging</small>
+                    </button>
+
+                    <button class="suggestion-card"
+                            data-prompt="Give me some practical career guidance for a fresher.">
+                        <span>🚀</span>
+                        <strong>Career guidance</strong>
+                        <small>Ideas and preparation</small>
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div id="messageList" class="message-list"></div>
+
+            <div id="typingIndicator" class="typing-indicator hidden">
+                <span></span><span></span><span></span>
+                <small>Thinking...</small>
+            </div>
+
+        </section>
+
+        <footer class="tutor-composer-area">
+
+            <div class="optional-context">
+                <label for="courseContext">
+                    Optional context
+                </label>
+
+                <select id="courseContext">
+                    <option value="">General Assistant – Ask anything</option>
+                    <option value="Python">Python</option>
+                    <option value="Java">Java</option>
+                    <option value="Data Structures and Algorithms">DSA</option>
+                    <option value="Web Development">Web Development</option>
+                    <option value="Artificial Intelligence">Artificial Intelligence</option>
+                    <option value="Data Science">Data Science</option>
+                    <option value="SQL and Databases">SQL and Databases</option>
+                </select>
+            </div>
+
+            <div class="composer-box">
+
+                <textarea id="messageInput"
+                          rows="1"
+                          maxlength="5000"
+                          placeholder="Ask me anything..."></textarea>
+
+                <button id="sendBtn" class="send-btn" title="Send message">
+                    ↑
+                </button>
+
+            </div>
+
+            <p class="composer-note">
+                AI can make mistakes. Verify important information.
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/ai_tutor.js') }}"></script>
+
+{% endblock %}

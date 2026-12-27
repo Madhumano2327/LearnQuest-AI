@@ -1,0 +1,352 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }} | LearnQuest AI{% endblock %}
+{% block page_heading %}{{ lesson.title }}{% endblock %}
+
+{% block content %}
+
+<a class="back-link"
+   href="{{ url_for('course_detail', course_id=course_id) }}">
+    ← Back to {{ course.name }}
+</a>
+
+<div class="lesson-layout">
+    <main class="lesson-main">
+
+        <!-- LESSON HEADER -->
+
+        <div class="lesson-breadcrumb">
+            {{ course.name }} / {{ lesson.module }}
+        </div>
+
+        <div class="lesson-meta">
+            <span class="course-eyebrow">
+                LESSON {{ lesson.lesson_number }} OF {{ lesson.total_lessons }}
+            </span>
+
+            <span class="lesson-difficulty">
+                {{ lesson.difficulty }}
+            </span>
+        </div>
+
+        <h1 class="lesson-title">
+            {{ lesson.title }}
+        </h1>
+
+        <p class="lesson-intro">
+            {{ lesson.overview }}
+        </p>
+
+
+        <!-- 01. DEFINITION -->
+
+        <section class="lesson-section">
+
+            <span class="course-eyebrow">01 · FUNDAMENTALS</span>
+
+            <h2>Understanding the concept</h2>
+
+            <h3>What is {{ lesson.title }}?</h3>
+
+            <p>{{ lesson.definition }}</p>
+
+            <h3>Why should you learn this?</h3>
+
+            <p>{{ lesson.why_learn }}</p>
+
+        </section>
+
+
+        <!-- 02. INTERNAL WORKING -->
+
+        <section class="lesson-section">
+
+            <span class="course-eyebrow">02 · CONCEPT EXPLANATION</span>
+
+            <h2>How does it work?</h2>
+
+            <p>{{ lesson.how_it_works }}</p>
+
+        </section>
+
+
+        <!-- 03. SYNTAX -->
+
+        <section class="lesson-section">
+
+            <span class="course-eyebrow">03 · SYNTAX</span>
+
+            <h2>Syntax and structure</h2>
+
+            <div class="lesson-info-box">
+                <p>{{ lesson.syntax }}</p>
+            </div>
+
+        </section>
+
+
+        <!-- 04. REAL WORLD -->
+
+        <section class="lesson-section real-world-box">
+
+            <span class="course-eyebrow">
+                04 · REAL-WORLD APPLICATION
+            </span>
+
+            <h2>Where is this used?</h2>
+
+            <p>{{ lesson.real_world }}</p>
+
+        </section>
+
+
+        <!-- 05. PRACTICAL CODE -->
+
+        <section class="lesson-section">
+
+            <span class="course-eyebrow">05 · HANDS-ON LEARNING</span>
+
+            <h2>Practical example</h2>
+
+            <p>
+                Study the following example carefully.
+                Understand the logic and try running it in the Playground.
+            </p>
+
+            <div class="code-example">
+
+                <div class="code-header">
+
+                    <span>Example Code</span>
+
+                    <button
+                        type="button"
+                        class="copy-code"
+                        id="copyLessonCode">
+                        Copy code
+                    </button>
+
+                </div>
+
+                <pre><code id="lessonCode">{{ lesson.code }}</code></pre>
+
+            </div>
+
+        </section>
+
+
+        <!-- 06. EXPECTED OUTPUT -->
+
+        <section class="lesson-section">
+
+            <span class="course-eyebrow">06 · RESULT</span>
+
+            <h2>Expected output</h2>
+
+            <div class="output-example">
+
+                <span>EXPECTED OUTPUT</span>
+
+                <pre>{{ lesson.output }}</pre>
+
+            </div>
+
+        </section>
+
+
+        <!-- 07. CODE EXPLANATION -->
+
+        <section class="lesson-section">
+
+            <span class="course-eyebrow">07 · STEP-BY-STEP</span>
+
+            <h2>Code explanation</h2>
+
+            <ol class="lesson-steps">
+
+                {% for step in lesson.code_explanation %}
+
+                <li>{{ step }}</li>
+
+                {% endfor %}
+
+            </ol>
+
+        </section>
+
+
+        <!-- 08. LEARNING STEPS -->
+
+        <section class="lesson-section">
+
+            <span class="course-eyebrow">08 · LEARNING GUIDE</span>
+
+            <h2>How to master this topic</h2>
+
+            <ol class="lesson-steps">
+
+                {% for step in lesson.steps %}
+
+                <li>{{ step }}</li>
+
+                {% endfor %}
+
+            </ol>
+
+        </section>
+
+
+        <!-- 09. COMMON MISTAKES -->
+
+        <section class="lesson-section">
+
+            <span class="course-eyebrow">09 · BE CAREFUL</span>
+
+            <h2>Common mistakes</h2>
+
+            <ul class="lesson-list">
+
+                {% for mistake in lesson.common_mistakes %}
+
+                <li>{{ mistake }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+        </section>
+
+
+        <!-- 10. KEY POINTS -->
+
+        <section class="lesson-section">
+
+            <span class="course-eyebrow">10 · QUICK REVISION</span>
+
+            <h2>Important points to remember</h2>
+
+            <ul class="lesson-list">
+
+                {% for point in lesson.key_points %}
+
+                <li>{{ point }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+        </section>
+
+
+        <!-- 11. PRACTICE -->
+
+        <section class="lesson-section practice-box">
+
+            <span class="course-eyebrow">YOUR TURN</span>
+
+            <h2>Practice challenge</h2>
+
+            <p>{{ lesson.practice }}</p>
+
+            <p class="practice-note">
+                Try solving this task independently before moving
+                to the next lesson.
+            </p>
+
+        </section>
+
+
+        <!-- LESSON NAVIGATION -->
+
+        <div class="lesson-navigation">
+
+            {% if previous_lesson is not none %}
+
+            <a class="lesson-nav-button"
+               href="{{ url_for(
+                    'course_lesson',
+                    course_id=course_id,
+                    lesson_index=previous_lesson
+               ) }}">
+                ← Previous lesson
+            </a>
+
+            {% else %}
+
+            <span></span>
+
+            {% endif %}
+
+
+            {% if next_lesson is not none %}
+
+            <a class="lesson-nav-button primary"
+               href="{{ url_for(
+                    'course_lesson',
+                    course_id=course_id,
+                    lesson_index=next_lesson
+               ) }}">
+                Next lesson →
+            </a>
+
+            {% else %}
+
+            <a class="lesson-nav-button primary"
+               href="{{ url_for(
+                    'course_detail',
+                    course_id=course_id
+               ) }}">
+                Finish course section →
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </main>
+</div>
+
+
+<!-- COPY CODE -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const copyButton = document.getElementById("copyLessonCode");
+    const codeElement = document.getElementById("lessonCode");
+
+    if (!copyButton || !codeElement) {
+        return;
+    }
+
+    copyButton.addEventListener("click", async function () {
+
+        const code = codeElement.textContent;
+
+        try {
+
+            await navigator.clipboard.writeText(code);
+
+            copyButton.textContent = "Copied!";
+
+            setTimeout(function () {
+                copyButton.textContent = "Copy code";
+            }, 1500);
+
+        } catch (error) {
+
+            copyButton.textContent = "Copy failed";
+
+            setTimeout(function () {
+                copyButton.textContent = "Copy code";
+            }, 1500);
+
+        }
+
+    });
+
+});
+</script>
+
+{% endblock %}

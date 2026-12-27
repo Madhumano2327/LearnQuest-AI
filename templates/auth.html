@@ -1,0 +1,549 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if mode == 'register' %}Create Account{% else %}Welcome Back{% endif %} | LearnQuest AI
+{% endblock %}
+
+{% block head %}
+<style>
+    .auth-page {
+        min-height: calc(100vh - 140px);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        background: #f8f8f3;
+        border-radius: 22px;
+        overflow: hidden;
+        margin: 25px auto;
+        max-width: 1250px;
+        box-shadow: 0 12px 45px rgba(30, 55, 40, 0.07);
+    }
+
+    .auth-welcome {
+        background: #183d30;
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 75px 65px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .auth-welcome::before {
+        content: "";
+        position: absolute;
+        width: 380px;
+        height: 380px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 50%;
+        top: -130px;
+        right: -140px;
+    }
+
+    .auth-welcome::after {
+        content: "";
+        position: absolute;
+        width: 280px;
+        height: 280px;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 50%;
+        bottom: -110px;
+        left: -100px;
+    }
+
+    .welcome-content {
+        position: relative;
+        z-index: 2;
+        max-width: 470px;
+    }
+
+    .welcome-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 75px;
+    }
+
+    .welcome-logo-icon {
+        width: 45px;
+        height: 45px;
+        background: #dce9d8;
+        color: #183d30;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .welcome-logo-icon i {
+        width: 23px;
+        height: 23px;
+    }
+
+    .welcome-logo strong {
+        font-family: 'Manrope', sans-serif;
+        font-size: 23px;
+        letter-spacing: -1px;
+    }
+
+    .welcome-logo span {
+        color: #b7d0bd;
+    }
+
+    .welcome-tag {
+        display: inline-block;
+        color: #c4d9c8;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2.5px;
+        margin-bottom: 22px;
+    }
+
+    .welcome-content h1 {
+        font-family: 'Manrope', sans-serif;
+        font-size: clamp(36px, 4vw, 53px);
+        line-height: 1.2;
+        letter-spacing: -2px;
+        margin: 0 0 22px;
+        font-weight: 800;
+        color: #ffffff;
+    }
+
+    .welcome-content h1 span {
+        color: #c5d9b9;
+    }
+
+    .welcome-description {
+        color: #d0ddd2;
+        font-size: 15px;
+        line-height: 1.9;
+        max-width: 390px;
+        margin-bottom: 42px;
+    }
+
+    .welcome-features {
+        display: flex;
+        flex-direction: column;
+        gap: 17px;
+    }
+
+    .welcome-feature {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        color: #edf4ed;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .welcome-feature-icon {
+        width: 33px;
+        height: 33px;
+        border-radius: 10px;
+        background: rgba(255,255,255,0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .welcome-feature-icon i {
+        width: 16px;
+        height: 16px;
+        color: #c5d9b9;
+    }
+
+    .welcome-bottom {
+        margin-top: 65px;
+        color: #a9c3ae;
+        font-size: 12px;
+        letter-spacing: 0.3px;
+    }
+
+    /* RIGHT FORM SECTION */
+
+    .auth-form-area {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 65px clamp(30px, 6vw, 85px);
+        background: #ffffff;
+    }
+
+    .auth-form-container {
+        width: 100%;
+        max-width: 410px;
+        margin: 0 auto;
+    }
+
+    .auth-top-label {
+        color: #698474;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        margin-bottom: 14px;
+    }
+
+    .auth-form-area h2 {
+        font-family: 'Manrope', sans-serif;
+        color: #193d30;
+        font-size: 32px;
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin: 0 0 10px;
+    }
+
+    .auth-subtitle {
+        color: #89958e;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 35px;
+    }
+
+    .auth-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .auth-form label {
+        color: #344b3e;
+        font-size: 13px;
+        font-weight: 700;
+        margin-top: 10px;
+    }
+
+    .auth-form input {
+        width: 100%;
+        height: 50px;
+        padding: 0 16px;
+        border: 1px solid #e2e9e3;
+        border-radius: 10px;
+        outline: none;
+        background: #fbfcfa;
+        color: #263d31;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 14px;
+        box-sizing: border-box;
+        transition: all 0.2s ease;
+    }
+
+    .auth-form input::placeholder {
+        color: #aab4ac;
+    }
+
+    .auth-form input:focus {
+        border-color: #527b61;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(82,123,97,0.1);
+    }
+
+    .auth-form .btn-full {
+        width: 100%;
+        min-height: 51px;
+        margin-top: 23px;
+        border-radius: 10px;
+        background: #234b38;
+        color: #ffffff;
+        border: none;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+
+    .auth-form .btn-full:hover {
+        background: #163728;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(35,75,56,0.18);
+    }
+
+    .auth-switch {
+        text-align: center;
+        color: #89958e;
+        font-size: 13px;
+        margin-top: 27px;
+    }
+
+    .auth-switch a {
+        color: #285b40;
+        font-weight: 700;
+        text-decoration: none;
+        margin-left: 4px;
+    }
+
+    .auth-switch a:hover {
+        text-decoration: underline;
+    }
+
+    .auth-security {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 7px;
+        color: #a1aaa3;
+        font-size: 11px;
+        margin-top: 42px;
+    }
+
+    .auth-security i {
+        width: 14px;
+        height: 14px;
+    }
+
+    .auth-form-area .flash-container {
+        margin-bottom: 18px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 850px) {
+        .auth-page {
+            grid-template-columns: 1fr;
+            margin: 15px;
+        }
+
+        .auth-welcome {
+            padding: 45px 35px;
+        }
+
+        .welcome-logo {
+            margin-bottom: 40px;
+        }
+
+        .welcome-content h1 {
+            font-size: 36px;
+        }
+
+        .welcome-bottom {
+            margin-top: 35px;
+        }
+
+        .auth-form-area {
+            padding: 50px 30px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .auth-page {
+            margin: 10px;
+            border-radius: 15px;
+        }
+
+        .auth-welcome {
+            padding: 35px 25px;
+        }
+
+        .auth-form-area {
+            padding: 40px 23px;
+        }
+
+        .auth-form-area h2 {
+            font-size: 27px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block public_content %}
+
+<div class="auth-page">
+
+    <!-- LEFT SIDE: WELCOME -->
+    <section class="auth-welcome">
+
+        <div class="welcome-content">
+
+            <div class="welcome-logo">
+                <div class="welcome-logo-icon">
+                    <i data-lucide="sprout"></i>
+                </div>
+
+                <strong>learnquest<span> AI</span></strong>
+            </div>
+
+            <span class="welcome-tag">LEARN. EXPLORE. GROW.</span>
+
+            <h1>
+                Welcome to your
+                <span>learning space.</span>
+            </h1>
+
+            <p class="welcome-description">
+                Every great achievement begins with curiosity.
+                Discover new concepts, build meaningful skills,
+                and make progress one lesson at a time.
+            </p>
+
+            <div class="welcome-features">
+
+                <div class="welcome-feature">
+                    <div class="welcome-feature-icon">
+                        <i data-lucide="book-open"></i>
+                    </div>
+                    <span>Explore structured learning paths</span>
+                </div>
+
+                <div class="welcome-feature">
+                    <div class="welcome-feature-icon">
+                        <i data-lucide="brain"></i>
+                    </div>
+                    <span>Practice and strengthen your knowledge</span>
+                </div>
+
+                <div class="welcome-feature">
+                    <div class="welcome-feature-icon">
+                        <i data-lucide="trending-up"></i>
+                    </div>
+                    <span>Track your learning progress</span>
+                </div>
+
+            </div>
+
+            <div class="welcome-bottom">
+                A smarter way to learn. A better way to grow.
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- RIGHT SIDE: AUTH FORM -->
+    <section class="auth-form-area">
+
+        <div class="auth-form-container">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-container">
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% if mode == 'register' %}
+
+                <div class="auth-top-label">GET STARTED</div>
+
+                <h2>Create account</h2>
+
+                <p class="auth-subtitle">
+                    Join LearnQuest AI and begin your learning journey.
+                </p>
+
+                <form method="POST"
+                      action="{{ url_for('register') }}"
+                      class="auth-form">
+
+                    <label for="username">Username</label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        placeholder="Enter your username"
+                        required
+                        minlength="3"
+                        autocomplete="username"
+                    >
+
+                    <label for="email">Email address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email address"
+                        required
+                        autocomplete="email"
+                    >
+
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create a strong password"
+                        required
+                        minlength="8"
+                        autocomplete="new-password"
+                    >
+
+                    <button type="submit" class="btn btn-primary btn-full">
+                        Create My Account ↗
+                    </button>
+
+                </form>
+
+                <p class="auth-switch">
+                    Already have an account?
+                    <a href="{{ url_for('login') }}">Sign in</a>
+                </p>
+
+            {% else %}
+
+                <div class="auth-top-label">WELCOME BACK</div>
+
+                <h2>Sign in</h2>
+
+                <p class="auth-subtitle">
+                    Enter your details to continue your learning journey.
+                </p>
+
+                <form method="POST"
+                      action="{{ url_for('login') }}"
+                      class="auth-form">
+
+                    <label for="email">Email address</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your registered email"
+                        required
+                        autocomplete="email"
+                    >
+
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Enter your password"
+                        required
+                        autocomplete="current-password"
+                    >
+
+                    <button type="submit" class="btn btn-primary btn-full">
+                        Login to LearnQuest ↗
+                    </button>
+
+                </form>
+
+                <p class="auth-switch">
+                    Don't have an account?
+                    <a href="{{ url_for('register') }}">Create account</a>
+                </p>
+
+            {% endif %}
+
+            <div class="auth-security">
+                <i data-lucide="shield-check"></i>
+                <span>Your learning journey, your personal space.</span>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

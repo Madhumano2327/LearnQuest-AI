@@ -1,0 +1,82 @@
+
+{% extends "base.html" %}
+
+{% block title %}Explore Learning | LearnQuest AI{% endblock %}
+{% block page_heading %}Explore Learning{% endblock %}
+
+{% block content %}
+<section class="course-hero">
+    <div>
+        <span class="course-eyebrow">YOUR LEARNING LIBRARY</span>
+        <h1>Explore. Learn. Build.</h1>
+        <p>Explore complete courses, understand concepts and build real-world skills from beginner to advanced.</p>
+        <div class="course-hero-stats">
+            <span>{{ courses|length }} Courses</span>
+            <span>{{ categories|length }} Categories</span>
+            <span>Beginner to Advanced</span>
+        </div>
+    </div>
+    <div class="course-hero-icon">✳</div>
+</section>
+
+<div class="course-category-heading">
+    <div>
+        <span class="course-eyebrow">LEARNING LIBRARY</span>
+        <h2>Choose your learning path</h2>
+    </div>
+    <span class="course-count">{{ courses|length }} courses available</span>
+</div>
+
+<div class="course-filter-list">
+    <button class="course-filter active" data-filter="all">All Courses</button>
+    {% for category in categories %}
+    <button class="course-filter" data-filter="{{ category }}">{{ category }}</button>
+    {% endfor %}
+</div>
+
+<div class="course-grid">
+    {% for course_id, course in courses.items() %}
+    <a class="course-card"
+       data-category="{{ course.category }}"
+       href="{{ url_for('course_detail', course_id=course_id) }}">
+
+        <div class="course-card-top">
+            <div class="course-icon">{{ course.icon|upper }}</div>
+            <span class="course-level">{{ course.level }}</span>
+        </div>
+
+        <div class="course-card-body">
+            <span class="course-card-category">{{ course.category }}</span>
+            <h3>{{ course.name }}</h3>
+            <p>{{ course.description }}</p>
+        </div>
+
+        <div class="course-card-footer">
+            <span>{{ course.modules|length }} learning modules</span>
+            <span class="course-arrow">→</span>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+
+<script>
+document.querySelectorAll(".course-filter").forEach(button => {
+    button.addEventListener("click", () => {
+        document.querySelectorAll(".course-filter").forEach(item => {
+            item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        const selected = button.dataset.filter;
+
+        document.querySelectorAll(".course-card").forEach(card => {
+            card.style.display =
+                selected === "all" || card.dataset.category === selected
+                ? "flex"
+                : "none";
+        });
+    });
+});
+</script>
+{% endblock %}

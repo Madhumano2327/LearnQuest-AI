@@ -1,0 +1,617 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ topic_name }} Challenge | LearnQuest AI{% endblock %}
+{% block page_heading %}Memory Challenge{% endblock %}
+
+{% block content %}
+
+<style>
+.play-page {
+    max-width: 900px;
+    margin: auto;
+    color: #294333;
+}
+
+.play-hero {
+    padding: 30px;
+    background: linear-gradient(120deg, #edf3e8, #e3eddf);
+    border: 1px solid #dce8d8;
+    border-radius: 22px;
+    margin-bottom: 22px;
+}
+
+.play-hero small {
+    color: #64836a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.play-hero h2 {
+    margin: 12px 0 8px;
+    font-size: 28px;
+    font-weight: 800;
+}
+
+.play-hero p {
+    color: #728174;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.play-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.play-tag {
+    padding: 8px 13px;
+    background: white;
+    color: #47734f;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.play-progress {
+    height: 8px;
+    background: #e9eee6;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 20px 0 10px;
+}
+
+.play-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #648c68, #a4c58d);
+    width: 0%;
+    transition: width .3s;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #839087;
+    margin-bottom: 17px;
+}
+
+.question-card {
+    background: white;
+    border: 1px solid #e6ece3;
+    border-radius: 19px;
+    padding: 25px;
+    margin-bottom: 17px;
+}
+
+.question-number {
+    font-size: 11px;
+    font-weight: 800;
+    color: #77917a;
+    letter-spacing: 1px;
+    margin-bottom: 13px;
+}
+
+.question-card h3 {
+    font-size: 17px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.answer-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 15px;
+    margin-top: 10px;
+    border: 1px solid #e8ede5;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #536659;
+    transition: .2s;
+}
+
+.answer-option:hover {
+    border-color: #8eaf90;
+    background: #f7faf5;
+}
+
+.answer-option input {
+    accent-color: #416b49;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
+.answer-option:has(input:checked) {
+    border-color: #709775;
+    background: #edf4e9;
+    color: #315b3d;
+    font-weight: 700;
+}
+
+.play-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+
+.play-btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    border: none;
+    padding: 13px 20px;
+    border-radius: 11px;
+    background: #315b3d;
+    color: white;
+    font-weight: 800;
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.play-btn:hover {
+    background: #244631;
+    transform: translateY(-2px);
+}
+
+.play-secondary {
+    background: #edf2e9;
+    color: #47644c;
+}
+
+.play-secondary:hover {
+    background: #dfeadd;
+}
+
+.result-card {
+    padding: 30px;
+    background: white;
+    border: 1px solid #e5ece2;
+    border-radius: 22px;
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.result-icon {
+    font-size: 48px;
+    margin-bottom: 14px;
+}
+
+.result-card h2 {
+    font-size: 27px;
+    margin-bottom: 8px;
+}
+
+.result-score {
+    font-size: 45px;
+    font-weight: 900;
+    color: #416b49;
+    margin: 15px 0;
+}
+
+.result-message {
+    color: #7d8b80;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.result-detail {
+    padding: 18px;
+    border-radius: 14px;
+    background: #f5f8f2;
+    margin-bottom: 22px;
+    font-size: 13px;
+    line-height: 2;
+}
+
+.result-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.result-stat {
+    padding: 17px 10px;
+    background: #f5f8f2;
+    border-radius: 13px;
+}
+
+.result-stat strong {
+    display: block;
+    color: #416b49;
+    font-size: 22px;
+}
+
+.result-stat span {
+    color: #819083;
+    font-size: 11px;
+}
+
+.answer-review {
+    text-align: left;
+    padding: 19px;
+    background: white;
+    border: 1px solid #e8ede5;
+    border-radius: 14px;
+    margin-top: 13px;
+}
+
+.answer-review strong {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.answer-review p {
+    font-size: 12px;
+    color: #78877b;
+    margin-top: 9px;
+    line-height: 1.7;
+}
+
+.review-correct {
+    border-left: 4px solid #6c9b70;
+}
+
+.review-wrong {
+    border-left: 4px solid #d39a72;
+}
+
+.next-challenge {
+    padding: 25px;
+    background: linear-gradient(120deg, #edf4e9, #f8faf5);
+    border: 1px solid #dce8d8;
+    border-radius: 18px;
+    margin-top: 25px;
+}
+
+.next-challenge h3 {
+    font-size: 19px;
+    margin-bottom: 8px;
+}
+
+.next-challenge p {
+    color: #78877b;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+@media(max-width: 600px) {
+    .play-hero,
+    .question-card,
+    .result-card {
+        padding: 20px;
+    }
+
+    .play-hero h2 {
+        font-size: 23px;
+    }
+
+    .play-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .play-actions .play-btn {
+        text-align: center;
+    }
+
+    .result-stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+
+<div class="play-page">
+
+    <section class="play-hero">
+
+        <small>YOUR PERSONAL KNOWLEDGE ARENA</small>
+
+        <h2>{{ topic.icon }} {{ topic_name }}</h2>
+
+        <p>
+            Strengthen your understanding through continuous practice.
+            Learn concepts, solve questions and gradually improve your level.
+        </p>
+
+        <div class="play-meta">
+
+            <span class="play-tag">
+                {{ topic.category }}
+            </span>
+
+            <span class="play-tag">
+                {{ difficulty|default(topic.level) }}
+            </span>
+
+            <span class="play-tag">
+                Batch {{ batch_number|default(1) }}
+            </span>
+
+        </div>
+
+    </section>
+
+
+    {% if completed %}
+
+        <section class="result-card">
+
+            <div class="result-icon">
+                {% if percentage >= 80 %}
+                    🏆
+                {% elif percentage >= 50 %}
+                    🌟
+                {% else %}
+                    💪
+                {% endif %}
+            </div>
+
+            <h2>Batch Completed!</h2>
+
+            <div class="result-score">
+                {{ percentage }}%
+            </div>
+
+            <p class="result-message">
+                {{ message }}
+            </p>
+
+            <div class="result-stats">
+
+                <div class="result-stat">
+                    <strong>{{ score }}/{{ total }}</strong>
+                    <span>Correct Answers</span>
+                </div>
+
+                <div class="result-stat">
+                    <strong>+{{ score * 10 }}</strong>
+                    <span>XP Earned</span>
+                </div>
+
+                <div class="result-stat">
+                    <strong>{{ cumulative_score|default(score) }}</strong>
+                    <span>Total Correct</span>
+                </div>
+
+            </div>
+
+            <div class="result-detail">
+                <strong>Keep going!</strong>
+                <br>
+                Your learning journey continues with the next set of questions.
+            </div>
+
+            <a href="{{ url_for('memory_challenge') }}"
+               class="play-btn play-secondary">
+                Choose Another Topic
+            </a>
+
+            <a href="{{ url_for('memory_lab') }}"
+               class="play-btn play-secondary">
+                Back to Memory Lab
+            </a>
+
+        </section>
+
+
+        <h3 style="margin:25px 0 15px;">
+            Answer Review
+        </h3>
+
+        {% for item in results %}
+
+            <div class="answer-review
+                {{ 'review-correct' if item.correct else 'review-wrong' }}">
+
+                <strong>
+                    {{ loop.index }}. {{ item.question }}
+                </strong>
+
+                <p>
+                    Your answer: {{ item.selected }}
+                </p>
+
+                <p>
+                    Correct answer:
+                    <strong>{{ item.answer }}</strong>
+                </p>
+
+                <p>
+                    💡 {{ item.explanation }}
+                </p>
+
+                <p>
+                    {{ '✓ Correct' if item.correct else '✗ Incorrect' }}
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+
+        {% if next_batch_url %}
+
+            <section class="next-challenge">
+
+                <h3>Ready for the next challenge? 🚀</h3>
+
+                <p>
+                    Continue practising {{ topic_name }}.
+                    Your next batch will help you improve your knowledge
+                    and move towards the next difficulty level.
+                </p>
+
+                <a href="{{ next_batch_url }}" class="play-btn">
+                    Next Questions →
+                </a>
+
+            </section>
+
+        {% endif %}
+
+
+    {% else %}
+
+        <form method="POST"
+              action="{{ url_for('play_memory_challenge', topic_name=topic_name) }}"
+              id="challengeForm">
+
+            <div class="play-progress">
+
+                <div class="play-progress-fill"
+                     id="progressFill">
+                </div>
+
+            </div>
+
+            <div class="progress-info">
+
+                <span>Challenge Progress</span>
+
+                <strong id="progressText">
+                    0 / {{ questions|length }}
+                </strong>
+
+            </div>
+
+
+            {% for question in questions %}
+
+                {% set question_index = loop.index0 %}
+
+                <section class="question-card">
+
+                    <div class="question-number">
+                        QUESTION {{ loop.index }} OF {{ questions|length }}
+                    </div>
+
+                    <h3>
+                        {{ question.question }}
+                    </h3>
+
+                    {% for option in question.options %}
+
+                        <label class="answer-option">
+
+                            <input
+                                type="radio"
+                                name="q{{ question_index }}"
+                                value="{{ option }}"
+                                required
+                            >
+
+                            <span>{{ option }}</span>
+
+                        </label>
+
+                    {% endfor %}
+
+                </section>
+
+            {% endfor %}
+
+
+            <div class="play-actions">
+
+                <a href="{{ url_for('memory_challenge') }}"
+                   class="play-btn play-secondary">
+                    ← Back to Topics
+                </a>
+
+                <button type="submit" class="play-btn">
+                    Submit Answers →
+                </button>
+
+            </div>
+
+        </form>
+
+    {% endif %}
+
+</div>
+
+
+<script>
+(function() {
+
+    const form = document.getElementById("challengeForm");
+
+    if (!form) return;
+
+    const total = {{ questions|length }};
+
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+
+    function updateProgress() {
+
+        let answered = 0;
+
+        for (let i = 0; i < total; i++) {
+
+            const selected = form.querySelector(
+                'input[name="q' + i + '"]:checked'
+            );
+
+            if (selected) {
+                answered++;
+            }
+
+        }
+
+        const percentage = total > 0
+            ? (answered / total) * 100
+            : 0;
+
+        progressFill.style.width = percentage + "%";
+
+        progressText.textContent = answered + " / " + total;
+
+    }
+
+    form.addEventListener("change", updateProgress);
+
+    form.addEventListener("submit", function(event) {
+
+        let answered = 0;
+
+        for (let i = 0; i < total; i++) {
+
+            if (
+                form.querySelector(
+                    'input[name="q' + i + '"]:checked'
+                )
+            ) {
+                answered++;
+            }
+
+        }
+
+        if (answered !== total) {
+
+            event.preventDefault();
+
+            alert("Please answer all questions before submitting.");
+
+        }
+
+    });
+
+})();
+</script>
+
+{% endblock %}

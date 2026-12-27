@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}LearnQuest AI{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* LOGOUT BUTTON */
+        .logout-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            padding: 13px 15px;
+            margin-top: 14px;
+            border: 1px solid #eadfd8;
+            border-radius: 12px;
+            background: #fffaf7;
+            color: #a34c3e;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.25s ease;
+            box-sizing: border-box;
+        }
+
+        .logout-link i {
+            width: 18px;
+            height: 18px;
+        }
+
+        .logout-arrow {
+            margin-left: auto;
+            font-size: 17px;
+        }
+
+        .logout-link:hover {
+            background: #a34c3e;
+            color: #ffffff;
+            border-color: #a34c3e;
+            transform: translateY(-2px);
+        }
+
+        /* USERNAME DISPLAY */
+        .user-mini-info strong {
+            display: block;
+            max-width: 145px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-avatar,
+        .topbar-avatar {
+            text-transform: uppercase;
+        }
+
+        /* FLASH MESSAGES */
+        .flash-container {
+            margin-bottom: 18px;
+        }
+
+        /* AUTH PAGE */
+        .public-shell .public-header {
+            display: none;
+        }
+
+        .public-shell .public-footer {
+            display: none;
+        }
+    </style>
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+
+{% if current_user.is_authenticated %}
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <a href="{{ url_for('all_courses') }}" class="brand">
+
+            <div class="brand-mark">
+                <i data-lucide="sprout"></i>
+            </div>
+
+            <div class="brand-text">
+                <span class="brand-name">learnquest</span>
+                <span class="brand-caption">INTELLIGENT LEARNING</span>
+            </div>
+
+        </a>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('dashboard') }}"
+               class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Overview</span>
+            </a>
+
+            <a href="{{ url_for('all_courses') }}"
+               class="nav-link {% if request.endpoint in ['all_courses', 'learning_path', 'course_detail', 'course_lesson'] %}active{% endif %}">
+                <i data-lucide="compass"></i>
+                <span>Explore Learning</span>
+            </a>
+
+            <a href="{{ url_for('memory_lab') }}"
+               class="nav-link {% if request.endpoint in ['memory_lab', 'memory_challenge'] %}active{% endif %}">
+                <i data-lucide="brain"></i>
+                <span>Memory Lab</span>
+            </a>
+
+           <a href="{{ url_for('ai_tutor.chat_page') }}"
+   class="nav-link {% if request.endpoint == 'ai_tutor.chat_page' %}active{% endif %}">
+    <i data-lucide="bot"></i>
+    <span>AI Assistant</span>
+</a>
+
+
+            <a href="{{ url_for('playground') }}"
+               class="nav-link {% if request.endpoint == 'playground' %}active{% endif %}">
+                <i data-lucide="flask-conical"></i>
+                <span>Concept Playground</span>
+            </a>
+
+        </nav>
+
+        <!-- PERSONAL INSIGHTS -->
+        <div class="sidebar-label sidebar-label-spaced">
+            PERSONAL INSIGHTS
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{{ url_for('profile') }}"
+               class="nav-link {% if request.endpoint == 'profile' %}active{% endif %}">
+                <i data-lucide="chart-no-axes-combined"></i>
+                <span>Learning Insights</span>
+            </a>
+
+        </nav>
+
+        <!-- SIDEBAR BOTTOM -->
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-help">
+
+                <div class="help-icon">
+                    <i data-lucide="lightbulb"></i>
+                </div>
+
+                <div>
+                    <strong>Keep growing.</strong>
+                    <p>Every concept learned is progress.</p>
+                </div>
+
+            </div>
+
+            <!-- USER PROFILE -->
+            <a href="{{ url_for('profile') }}" class="user-mini">
+
+                <div class="user-avatar">
+                    {{ (current_user.username or 'U')[:1]|upper }}
+                </div>
+
+                <div class="user-mini-info">
+
+                    <strong>
+                        {{ current_user.username or 'User' }}
+                    </strong>
+
+                    <span>
+                        Level {{ current_user.level }}
+                    </span>
+
+                </div>
+
+                <i data-lucide="chevron-right"></i>
+
+            </a>
+
+            <!-- LOGOUT -->
+            <a href="{{ url_for('logout') }}"
+               class="logout-link"
+               onclick="return confirm('Are you sure you want to logout?');">
+
+                <i data-lucide="log-out"></i>
+
+                <span>Logout</span>
+
+                <span class="logout-arrow">↗</span>
+
+            </a>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="main-area">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="mobile-menu-btn"
+                        id="menuToggle"
+                        aria-label="Toggle menu">
+
+                    <i data-lucide="menu"></i>
+
+                </button>
+
+                <div>
+
+                    <span class="topbar-eyebrow">
+                        YOUR LEARNING SPACE
+                    </span>
+
+                    <h2>
+                        {% block page_heading %}Overview{% endblock %}
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="date-display">
+                    <i data-lucide="calendar-days"></i>
+                    <span id="currentDate"></span>
+                </div>
+
+                <a href="{{ url_for('profile') }}" class="topbar-avatar"
+                   title="{{ current_user.username }}">
+                    {{ (current_user.username or 'U')[:1]|upper }}
+                </a>
+
+            </div>
+
+        </header>
+
+        <!-- PAGE CONTENT -->
+        <section class="page-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    <div class="flash-container">
+
+                        {% for category, message in messages %}
+
+                            <div class="flash-message {{ category }}">
+
+                                <i data-lucide="{% if category == 'success' %}check-circle{% else %}alert-circle{% endif %}"></i>
+
+                                <span>{{ message }}</span>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <span>© 2026 LearnQuest AI</span>
+            <span>Designed for curious minds.</span>
+        </footer>
+
+    </main>
+
+</div>
+
+{% else %}
+
+<!-- PUBLIC / AUTH PAGES -->
+<div class="public-shell">
+
+    {% block public_content %}{% endblock %}
+
+</div>
+
+{% endif %}
+
+<!-- COMMON JAVASCRIPT -->
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+<script>
+
+    // Initialize Lucide icons
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+
+    // Current date
+    const dateElement = document.getElementById("currentDate");
+
+    if (dateElement) {
+        dateElement.textContent = new Date().toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+    }
+
+    // Mobile sidebar
+    const menuToggle = document.getElementById("menuToggle");
+    const sidebar = document.getElementById("sidebar");
+
+    if (menuToggle && sidebar) {
+
+        menuToggle.addEventListener("click", () => {
+            sidebar.classList.toggle("sidebar-open");
+        });
+
+    }
+
+    // Close sidebar on outside click
+    document.addEventListener("click", (event) => {
+
+        if (
+            sidebar &&
+            menuToggle &&
+            sidebar.classList.contains("sidebar-open") &&
+            !sidebar.contains(event.target) &&
+            !menuToggle.contains(event.target)
+        ) {
+            sidebar.classList.remove("sidebar-open");
+        }
+
+    });
+
+</script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

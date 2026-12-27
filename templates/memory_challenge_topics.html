@@ -1,0 +1,437 @@
+
+{% extends "base.html" %}
+
+{% block title %}Memory Challenges | LearnQuest AI{% endblock %}
+{% block page_heading %}Memory Challenges{% endblock %}
+
+{% block content %}
+
+<style>
+.challenge-page {
+    color: #294333;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.challenge-hero {
+    padding: 35px;
+    border-radius: 24px;
+    background: linear-gradient(120deg, #edf3e8, #e2ecdf);
+    border: 1px solid #dce8d8;
+}
+
+.challenge-eyebrow {
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 800;
+    color: #64836a;
+    margin-bottom: 12px;
+}
+
+.challenge-hero h2 {
+    font-size: clamp(26px, 4vw, 36px);
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.challenge-hero p {
+    font-size: 14px;
+    line-height: 1.8;
+    color: #718073;
+    max-width: 700px;
+}
+
+.challenge-count {
+    display: inline-flex;
+    margin-top: 20px;
+    padding: 9px 15px;
+    border-radius: 30px;
+    background: white;
+    color: #416a49;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.challenge-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.challenge-heading h3 {
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.challenge-heading p {
+    font-size: 12px;
+    color: #89958b;
+    margin-top: 5px;
+}
+
+.challenge-filters {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.challenge-search,
+.challenge-level-filter {
+    min-width: 200px;
+    padding: 12px 15px;
+    border: 1px solid #dfe7dc;
+    border-radius: 12px;
+    outline: none;
+    background: white;
+    color: #294333;
+    font-size: 13px;
+}
+
+.challenge-search:focus,
+.challenge-level-filter:focus {
+    border-color: #719675;
+}
+
+.challenge-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.challenge-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 215px;
+    padding: 21px;
+    border: 1px solid #e7ece4;
+    background: white;
+    border-radius: 19px;
+    text-decoration: none;
+    color: inherit;
+    transition: .25s ease;
+    overflow: hidden;
+}
+
+.challenge-card:hover {
+    transform: translateY(-5px);
+    border-color: #b5cbb5;
+    box-shadow: 0 12px 30px rgba(39, 70, 47, .08);
+}
+
+.challenge-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 17px;
+}
+
+.challenge-icon {
+    width: 47px;
+    height: 47px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    font-size: 23px;
+    background: #edf3e9;
+}
+
+.challenge-level {
+    font-size: 10px;
+    font-weight: 800;
+    color: #638269;
+    background: #f0f5ed;
+    border-radius: 20px;
+    padding: 7px 10px;
+}
+
+.challenge-card h4 {
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.challenge-category {
+    font-size: 11px;
+    color: #91a095;
+    margin-bottom: 13px;
+}
+
+.challenge-card-bottom {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    border-top: 1px solid #f0f2ed;
+    gap: 8px;
+}
+
+.challenge-question-count {
+    font-size: 11px;
+    color: #849187;
+    font-weight: 700;
+}
+
+.challenge-start {
+    font-size: 12px;
+    color: #47734f;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.challenge-empty {
+    display: none;
+    padding: 30px;
+    background: white;
+    border-radius: 15px;
+    text-align: center;
+    color: #89958a;
+    border: 1px solid #e7ece4;
+}
+
+.challenge-info {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.challenge-info-card {
+    padding: 18px;
+    background: white;
+    border: 1px solid #e7ece4;
+    border-radius: 15px;
+}
+
+.challenge-info-card span {
+    font-size: 22px;
+}
+
+.challenge-info-card h4 {
+    margin: 9px 0 5px;
+    font-size: 13px;
+    color: #355b40;
+}
+
+.challenge-info-card p {
+    color: #849187;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+@media(max-width: 950px) {
+    .challenge-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media(max-width: 650px) {
+    .challenge-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .challenge-info {
+        grid-template-columns: 1fr;
+    }
+
+    .challenge-hero {
+        padding: 25px;
+    }
+
+    .challenge-search,
+    .challenge-level-filter {
+        width: 100%;
+    }
+
+    .challenge-filters {
+        width: 100%;
+    }
+}
+</style>
+
+
+<div class="challenge-page">
+
+    <section class="challenge-hero">
+
+        <div class="challenge-eyebrow">
+            YOUR PERSONAL KNOWLEDGE ARENA
+        </div>
+
+        <h2>Challenge Your Knowledge 🎯</h2>
+
+        <p>
+            Explore multiple subjects, strengthen your fundamentals,
+            solve intermediate problems and master advanced concepts.
+            Learn step by step and keep challenging yourself.
+        </p>
+
+        <div class="challenge-count">
+            {{ challenge_data|length }} Topics Available · Beginner to Advanced
+        </div>
+
+    </section>
+
+
+    <section class="challenge-info">
+
+        <div class="challenge-info-card">
+            <span>🌱</span>
+            <h4>Beginner Level</h4>
+            <p>Start with basic concepts and build a strong foundation.</p>
+        </div>
+
+        <div class="challenge-info-card">
+            <span>⚡</span>
+            <h4>Intermediate Level</h4>
+            <p>Practice logic, applications and problem-solving.</p>
+        </div>
+
+        <div class="challenge-info-card">
+            <span>🏆</span>
+            <h4>Advanced Level</h4>
+            <p>Challenge yourself with deeper and complex concepts.</p>
+        </div>
+
+    </section>
+
+
+    <section>
+
+        <div class="challenge-heading">
+
+            <div>
+                <h3>Explore All Challenges</h3>
+                <p>Choose any subject and start learning.</p>
+            </div>
+
+            <div class="challenge-filters">
+
+                <input
+                    type="text"
+                    id="challengeSearch"
+                    class="challenge-search"
+                    placeholder="🔎 Search topics..."
+                    oninput="filterChallenges()"
+                >
+
+                <select
+                    id="challengeLevel"
+                    class="challenge-level-filter"
+                    onchange="filterChallenges()"
+                >
+                    <option value="all">All Difficulty Levels</option>
+                    <option value="beginner">Beginner</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                </select>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section class="challenge-grid" id="challengeGrid">
+
+        {% for topic_name, topic in challenge_data.items() %}
+
+            <a
+                href="{{ url_for('play_memory_challenge', topic_name=topic_name) }}"
+                class="challenge-card"
+                data-search="{{ (topic_name ~ ' ' ~ topic.category)|lower }}"
+                data-level="{{ topic.level|lower }}"
+            >
+
+                <div class="challenge-card-top">
+
+                    <div class="challenge-icon">
+                        {{ topic.icon }}
+                    </div>
+
+                    <span class="challenge-level">
+                        {{ topic.level }}
+                    </span>
+
+                </div>
+
+                <h4>{{ topic_name }}</h4>
+
+                <div class="challenge-category">
+                    {{ topic.category }}
+                </div>
+
+                <div class="challenge-card-bottom">
+
+                    <span class="challenge-question-count">
+                        {{ topic.questions|length }} Starter Questions
+                    </span>
+
+                    <span class="challenge-start">
+                        Start Challenge →
+                    </span>
+
+                </div>
+
+            </a>
+
+        {% endfor %}
+
+    </section>
+
+
+    <div class="challenge-empty" id="challengeEmpty">
+        <h3>No matching topics found</h3>
+        <p>Try another topic name or difficulty level.</p>
+    </div>
+
+</div>
+
+
+<script>
+function filterChallenges() {
+
+    const search = document
+        .getElementById("challengeSearch")
+        .value
+        .toLowerCase()
+        .trim();
+
+    const selectedLevel = document
+        .getElementById("challengeLevel")
+        .value
+        .toLowerCase();
+
+    const cards = document.querySelectorAll(".challenge-card");
+
+    let visible = 0;
+
+    cards.forEach(card => {
+
+        const matchesSearch =
+            card.dataset.search.includes(search);
+
+        const matchesLevel =
+            selectedLevel === "all" ||
+            card.dataset.level === selectedLevel;
+
+        const show = matchesSearch && matchesLevel;
+
+        card.style.display = show ? "flex" : "none";
+
+        if (show) {
+            visible++;
+        }
+
+    });
+
+    document.getElementById("challengeEmpty").style.display =
+        visible === 0 ? "block" : "none";
+}
+</script>
+
+{% endblock %}

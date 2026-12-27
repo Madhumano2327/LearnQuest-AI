@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}LearnQuest AI | Learn Without Limits{% endblock %}
+
+{% block content %}
+
+<section class="landing">
+
+    <nav class="landing-nav">
+        <a href="/" class="brand">
+            <span class="brand-icon">L</span>
+            LearnQuest <span class="brand-ai">AI</span>
+        </a>
+
+        <div class="landing-links">
+            <a href="#features">Features</a>
+            <a href="#about">About</a>
+            <a href="{{ url_for('login') }}" class="nav-login">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started ↗</a>
+        </div>
+    </nav>
+
+    <div class="hero-section">
+
+        <div class="hero-text">
+            <div class="eyebrow">
+                <span class="live-dot"></span>
+                YOUR PERSONAL KNOWLEDGE UNIVERSE
+            </div>
+
+            <h1>
+                Learning is not a destination.
+                <span>It's an evolving journey.</span>
+            </h1>
+
+            <p>
+                Discover connections between ideas, understand concepts
+                deeply and build knowledge that grows with you.
+                Learning designed around your curiosity.
+            </p>
+
+            <div class="hero-actions">
+                <a href="{{ url_for('register') }}" class="btn btn-primary">
+                    Start Exploring ↗
+                </a>
+                <a href="#features" class="btn btn-outline">
+                    Discover Features
+                </a>
+            </div>
+
+            <div class="hero-note">
+                ✦ For curious minds of every age
+            </div>
+        </div>
+
+        <div class="knowledge-art">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="orbit orbit-three"></div>
+
+            <div class="knowledge-center">
+                <span>✳</span>
+                <small>KNOWLEDGE</small>
+            </div>
+
+            <div class="orbit-node node-one">Python</div>
+            <div class="orbit-node node-two">Science</div>
+            <div class="orbit-node node-three">Ideas</div>
+            <div class="orbit-node node-four">Math</div>
+            <div class="orbit-node node-five">Creative</div>
+        </div>
+
+    </div>
+
+    <section class="features-section" id="features">
+
+        <div class="section-heading">
+            <span class="eyebrow">EXPLORE YOUR POTENTIAL</span>
+            <h2>A smarter way to understand the world.</h2>
+            <p>Go beyond ordinary learning with connected knowledge experiences.</p>
+        </div>
+
+        <div class="feature-grid">
+
+            <article class="feature-card">
+                <div class="feature-icon">◈</div>
+                <h3>Knowledge Graph</h3>
+                <p>Explore how different concepts connect and build upon each other.</p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">✳</div>
+                <h3>Concept Explainer</h3>
+                <p>Understand difficult topics through explanations at different levels.</p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">◎</div>
+                <h3>Learning DNA</h3>
+                <p>Discover your learning patterns through your activity and performance.</p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">↗</div>
+                <h3>Adaptive Challenges</h3>
+                <p>Practice questions and gradually improve your understanding.</p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">⌁</div>
+                <h3>Knowledge Gap Mapping</h3>
+                <p>Identify topics that need more attention and practice.</p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon">◷</div>
+                <h3>Smart Revision</h3>
+                <p>Organize your revision with a structured learning schedule.</p>
+            </article>
+
+        </div>
+    </section>
+
+    <section class="about-section" id="about">
+        <span class="eyebrow">LEARN DIFFERENTLY</span>
+        <h2>Curiosity creates knowledge.<br>Knowledge creates possibilities.</h2>
+        <p>
+            LearnQuest AI brings exploration, practice and reflection
+            into one connected learning experience.
+        </p>
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Begin Your Journey ↗</a>
+    </section>
+
+    <footer class="footer">
+        <span>© 2026 LearnQuest AI</span>
+        <span>Built for curious minds.</span>
+    </footer>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Concept Explainer | LearnQuest AI{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+    <span class="eyebrow">CONCEPT EXPLORER / {{ topic_name }}</span>
+    <h1>{{ concept.name }}</h1>
+    <p>{{ concept.description }}</p>
+</div>
+
+<div class="panel explanation-panel">
+    <span class="eyebrow">UNDERSTAND THE IDEA</span>
+    <h2>Concept Explanation</h2>
+    <p class="explanation-text">{{ explanation }}</p>
+
+    <div class="example-box">
+        <span class="eyebrow">EXAMPLE</span>
+        <pre><code>{{ concept.example }}</code></pre>
+    </div>
+
+    <div class="explain-actions">
+        <a href="{{ url_for('concepts', topic=topic_name) }}" class="btn btn-outline">← Back to Concepts</a>
+        <a href="{{ url_for('quiz', topic=topic_name) }}" class="btn btn-primary">Test My Knowledge ↗</a>
+    </div>
+</div>
+
+{% endblock %}

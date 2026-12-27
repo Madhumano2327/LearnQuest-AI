@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Knowledge Map | LearnQuest AI{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+    <span class="eyebrow">CONNECTED THINKING</span>
+    <h1>Your Knowledge Map</h1>
+    <p>Explore concepts and their relationships.</p>
+</div>
+
+<div class="panel">
+    <div class="knowledge-map">
+        <div class="map-center">KNOWLEDGE</div>
+        {% for topic in topics %}
+        <div class="map-node node-{{ loop.index }}">{{ topic }}</div>
+        {% endfor %}
+    </div>
+    <p class="muted">This is an introductory topic map. Concept relationships can be expanded as the knowledge graph develops.</p>
+</div>
+
+{% endblock %}

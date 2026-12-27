@@ -1,0 +1,76 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ course.name }} | LearnQuest AI{% endblock %}
+{% block page_heading %}{{ course.name }}{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('all_courses') }}">← All courses</a>
+
+<section class="course-detail-hero">
+    <span class="course-eyebrow">{{ course.category }}</span>
+    <h1>{{ course.name }}</h1>
+    <p>{{ course.description }}</p>
+
+    <div class="course-hero-stats">
+        <span>{{ course.level }}</span>
+        <span>{{ course.modules|length }} Modules</span>
+        <span>{{ lessons|length }} Lessons</span>
+    </div>
+</section>
+
+<div class="course-section-heading">
+    <div>
+        <span class="course-eyebrow">COMPLETE CURRICULUM</span>
+        <h2>Your learning journey</h2>
+        <p>Follow the modules in order, from foundations to advanced concepts.</p>
+    </div>
+</div>
+
+<div class="module-list">
+    {% for module_name, topics in course.modules %}
+    <section class="module-card">
+        <div class="module-heading">
+            <div class="module-number">{{ "%02d"|format(loop.index) }}</div>
+            <div>
+                <h3>{{ module_name }}</h3>
+                <p>{{ topics|length }} lessons</p>
+            </div>
+        </div>
+
+        <div class="module-lessons">
+            {% for topic in topics %}
+            {% set ns = namespace(index=0) %}
+            {% for item in lessons %}
+                {% if item.title == topic and item.module == module_name %}
+                    {% set ns.index = loop.index0 %}
+                {% endif %}
+            {% endfor %}
+
+            <a class="module-lesson"
+               href="{{ url_for('course_lesson', course_id=course_id, lesson_index=ns.index) }}">
+                <span class="lesson-play">▶</span>
+                <span>{{ topic }}</span>
+                <span class="lesson-open">Explore →</span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+</div>
+
+<section class="course-project-section">
+    <span class="course-eyebrow">APPLY YOUR KNOWLEDGE</span>
+    <h2>Real-world projects</h2>
+    <p>Use what you learn to build practical applications.</p>
+
+    <div class="project-list">
+        {% for project in course.projects %}
+        <div class="project-item">
+            <span>✦</span>
+            {{ project }}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

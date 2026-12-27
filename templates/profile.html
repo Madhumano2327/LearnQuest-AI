@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Learning DNA | LearnQuest AI{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+    <span class="eyebrow">UNDERSTAND YOUR JOURNEY</span>
+    <h1>My Learning DNA</h1>
+    <p>Your learning profile based on your activity and quiz performance.</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card"><span>Experience Points</span><h2>{{ current_user.xp }}</h2></div>
+    <div class="stat-card"><span>Learning Level</span><h2>{{ current_user.level }}</h2></div>
+    <div class="stat-card"><span>Quiz Attempts</span><h2>{{ current_user.quiz_attempts|length }}</h2></div>
+</div>
+
+<div class="panel">
+    <span class="eyebrow">LEARNING PATTERN</span>
+    <h2>{{ current_user.learning_style }}</h2>
+    <p class="muted">This profile is based on available learning activity. More practice gives a better picture of your learning patterns.</p>
+</div>
+
+<div class="panel">
+    <h2>Topic Performance</h2>
+    {% for topic, percentage in current_user.topic_scores.items() %}
+    <div class="performance-row">
+        <div class="performance-label"><strong>{{ topic }}</strong><span>{{ percentage }}%</span></div>
+        <div class="progress-track"><div class="progress-fill" style="width: {{ percentage }}%"></div></div>
+    </div>
+    {% else %}
+    <p class="muted">Complete some challenges to see your topic performance.</p>
+    {% endfor %}
+</div>
+
+{% endblock %}

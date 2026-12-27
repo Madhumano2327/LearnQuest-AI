@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Knowledge Challenge | LearnQuest AI{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+    <span class="eyebrow">DYNAMIC CHALLENGE</span>
+    <h1>{{ topic }} Challenge</h1>
+    <p>Choose the best answer for each question.</p>
+</div>
+
+<form method="POST" class="quiz-form">
+    {% for question in questions %}
+    {% set q_index = loop.index0 %}
+    <div class="question-card">
+        <div class="question-number">QUESTION {{ loop.index }}</div>
+        <h2>{{ question.question }}</h2>
+
+        <div class="option-list">
+            {% for option in question.options %}
+            <label class="quiz-option">
+                <input type="radio" name="q{{ q_index }}" value="{{ option }}" required>
+                <span>{{ option }}</span>
+            </label>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+
+    <button type="submit" class="btn btn-primary btn-full">Submit Answers ↗</button>
+</form>
+
+{% endblock %}

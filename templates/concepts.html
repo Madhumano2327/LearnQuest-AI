@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Explore Concepts | LearnQuest AI{% endblock %}
+{% block content %}
+
+<div class="page-heading">
+    <span class="eyebrow">KNOWLEDGE EXPLORER</span>
+    <h1>{{ topic_name }}</h1>
+    <p>{{ topic.description }}</p>
+</div>
+
+<div class="concept-list">
+    {% for concept in concepts %}
+    <article class="concept-card">
+        <div class="concept-number">{{ loop.index }}</div>
+        <div class="concept-info">
+            <h2>{{ concept.name }}</h2>
+            <p>{{ concept.description }}</p>
+        </div>
+        <a href="{{ url_for('explain', topic=topic_name, concept=concept.name) }}" class="btn btn-outline">Learn More ↗</a>
+    </article>
+    {% else %}
+    <p>No concepts available yet.</p>
+    {% endfor %}
+</div>
+
+<a href="{{ url_for('quiz', topic=topic_name) }}" class="btn btn-primary">Take a Challenge ↗</a>
+
+{% endblock %}

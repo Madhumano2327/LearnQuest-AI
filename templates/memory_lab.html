@@ -1,0 +1,1669 @@
+
+{% extends "base.html" %}
+
+{% block title %}Memory Lab | LearnQuest AI{% endblock %}
+{% block page_heading %}Memory Lab{% endblock %}
+
+{% block content %}
+
+<style>
+:root {
+    --ml-green: #315b3d;
+    --ml-green-light: #eaf2e8;
+    --ml-text: #263b2d;
+    --ml-muted: #829087;
+    --ml-border: #e8ede5;
+    --ml-cream: #f7f8f2;
+}
+
+.memory-page {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    color: var(--ml-text);
+}
+
+/* HERO */
+
+.memory-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 38px;
+    border-radius: 25px;
+    background: linear-gradient(120deg, #f3f1e5, #e5efe3);
+    border: 1px solid #e0e8dc;
+}
+
+.memory-hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 650px;
+}
+
+.memory-eyebrow {
+    color: #64836a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+}
+
+.memory-hero h2 {
+    font-size: clamp(27px, 4vw, 38px);
+    line-height: 1.2;
+    font-weight: 800;
+    color: #263d2e;
+    margin-bottom: 14px;
+}
+
+.memory-hero p {
+    color: #69786c;
+    line-height: 1.8;
+    font-size: 14px;
+    max-width: 540px;
+}
+
+.memory-orbit {
+    position: absolute;
+    right: 80px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 175px;
+    height: 175px;
+    border: 1px solid rgba(76, 115, 83, .25);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: orbitPulse 4s ease-in-out infinite;
+}
+
+.memory-orbit::before,
+.memory-orbit::after {
+    content: "";
+    position: absolute;
+    border: 1px solid rgba(76, 115, 83, .2);
+    border-radius: 50%;
+}
+
+.memory-orbit::before {
+    width: 125px;
+    height: 125px;
+}
+
+.memory-orbit::after {
+    width: 75px;
+    height: 75px;
+}
+
+.memory-orbit span {
+    font-size: 48px;
+    z-index: 1;
+}
+
+@keyframes orbitPulse {
+    0%, 100% { transform: translateY(-50%) scale(1); }
+    50% { transform: translateY(-50%) scale(1.06); }
+}
+
+/* STATS */
+
+.memory-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.memory-stat-card {
+    padding: 21px;
+    border-radius: 18px;
+    background: #fff;
+    border: 1px solid var(--ml-border);
+}
+
+.memory-stat-label {
+    font-size: 11px;
+    color: var(--ml-muted);
+    font-weight: 800;
+    margin-bottom: 10px;
+    letter-spacing: .5px;
+}
+
+.memory-stat-value {
+    font-size: 29px;
+    font-weight: 800;
+    color: #294634;
+}
+
+/* SECTION */
+
+.memory-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 16px;
+}
+
+.memory-section-heading h3 {
+    font-size: 20px;
+    color: #2c4232;
+    font-weight: 800;
+}
+
+.memory-section-heading p {
+    color: var(--ml-muted);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+/* TOOLS */
+
+.memory-tools {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.memory-tool-card {
+    padding: 25px;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid var(--ml-border);
+    transition: .25s ease;
+    display: flex;
+    flex-direction: column;
+    min-height: 205px;
+}
+
+.memory-tool-card:hover {
+    transform: translateY(-4px);
+    border-color: #b7cbb8;
+    box-shadow: 0 12px 30px rgba(39, 70, 47, .07);
+}
+
+.memory-tool-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    background: var(--ml-green-light);
+    margin-bottom: 17px;
+}
+
+.memory-tool-card h4 {
+    font-size: 17px;
+    font-weight: 800;
+    color: #304737;
+    margin-bottom: 8px;
+}
+
+.memory-tool-card p {
+    color: #7b887e;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.memory-tool-action {
+    color: #47734f;
+    font-weight: 800;
+    font-size: 13px;
+    margin-top: auto;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+/* PANELS */
+
+.flashcard-panel,
+.memory-challenge-panel {
+    background: #fff;
+    border: 1px solid var(--ml-border);
+    border-radius: 22px;
+    padding: 27px;
+}
+
+.flashcard-panel {
+    display: none;
+}
+
+.flashcard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.flashcard-header h3,
+.memory-challenge-panel h3 {
+    font-size: 20px;
+    font-weight: 800;
+    color: #304737;
+}
+
+.memory-close-btn {
+    border: none;
+    background: #f0f3ed;
+    color: #526c57;
+    padding: 9px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.flashcard-controls {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) minmax(150px, .6fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.flashcard-select,
+.flashcard-search {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #dce5d9;
+    border-radius: 11px;
+    background: #fafbf8;
+    color: #304737;
+    outline: none;
+}
+
+.flashcard-select:focus,
+.flashcard-search:focus,
+.challenge-form select:focus {
+    border-color: #709775;
+    box-shadow: 0 0 0 3px rgba(91, 135, 97, .1);
+}
+
+/* FILTERS */
+
+.flashcard-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.filter-chip {
+    border: 1px solid #e3eae0;
+    background: #fff;
+    color: #6f8072;
+    padding: 8px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.filter-chip.active,
+.filter-chip:hover {
+    background: #315b3d;
+    color: #fff;
+    border-color: #315b3d;
+}
+
+/* DECK SUMMARY */
+
+.deck-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 17px;
+}
+
+.deck-summary span {
+    font-size: 12px;
+    color: #7d8b80;
+}
+
+.deck-summary strong {
+    color: #315b3d;
+}
+
+/* FLASHCARD */
+
+.card-stage {
+    perspective: 1200px;
+    width: 100%;
+    min-height: 330px;
+}
+
+.flashcard-flipper {
+    position: relative;
+    width: 100%;
+    min-height: 330px;
+    transform-style: preserve-3d;
+    transition: transform .65s cubic-bezier(.2,.75,.25,1);
+    cursor: pointer;
+}
+
+.flashcard-flipper.flipped {
+    transform: rotateY(180deg);
+}
+
+.flashcard-face {
+    position: absolute;
+    inset: 0;
+    min-height: 330px;
+    padding: 30px;
+    border-radius: 23px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.flashcard-front {
+    background: linear-gradient(135deg, #eaf2e8, #f4f4e9);
+    border: 1px solid #dce8d8;
+}
+
+.flashcard-back {
+    background: linear-gradient(135deg, #315b3d, #244631);
+    color: #fff;
+    transform: rotateY(180deg);
+}
+
+.card-decoration {
+    position: absolute;
+    right: -25px;
+    bottom: -45px;
+    font-size: 145px;
+    opacity: .08;
+    pointer-events: none;
+}
+
+.card-side-label {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    color: #63816a;
+    text-transform: uppercase;
+}
+
+.flashcard-back .card-side-label {
+    color: #c7dfc7;
+}
+
+.card-category {
+    display: inline-flex;
+    width: fit-content;
+    padding: 7px 12px;
+    border-radius: 30px;
+    background: rgba(255,255,255,.65);
+    color: #55745a;
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 17px;
+}
+
+.flashcard-back .card-category {
+    background: rgba(255,255,255,.14);
+    color: #e0f0df;
+}
+
+.card-question {
+    font-size: clamp(21px, 3vw, 29px);
+    line-height: 1.4;
+    font-weight: 800;
+    color: #294332;
+    max-width: 700px;
+}
+
+.flashcard-back .card-question {
+    color: #fff;
+    font-size: 19px;
+}
+
+.card-hint {
+    margin-top: 24px;
+    color: #829083;
+    font-size: 12px;
+}
+
+.flashcard-back .card-hint {
+    color: #d1e1d1;
+}
+
+.card-example {
+    background: rgba(255,255,255,.13);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 12px;
+    padding: 13px;
+    margin-top: 15px;
+    color: #eff8ed;
+    font-size: 12px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* CARD ACTIONS */
+
+.flashcard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.memory-btn {
+    border: none;
+    padding: 11px 17px;
+    border-radius: 11px;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.memory-btn:hover {
+    transform: translateY(-2px);
+}
+
+.memory-btn:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.memory-btn-primary {
+    background: #426b4b;
+    color: white;
+}
+
+.memory-btn-primary:hover {
+    background: #31563a;
+}
+
+.memory-btn-light {
+    background: #edf2e9;
+    color: #47644c;
+}
+
+.memory-btn-success {
+    background: #e4f1e4;
+    color: #357144;
+}
+
+.memory-btn-warning {
+    background: #f8eee0;
+    color: #9b713c;
+}
+
+/* PROGRESS */
+
+.flashcard-progress {
+    margin-top: 23px;
+}
+
+.flashcard-progress-info {
+    display: flex;
+    justify-content: space-between;
+    color: #819084;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.flashcard-progress-track {
+    height: 8px;
+    background: #e9eee6;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.flashcard-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #6d9870, #a4c58d);
+    border-radius: 20px;
+    transition: width .35s;
+}
+
+/* MINI STATS */
+
+.card-mini-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.card-mini-stat {
+    padding: 13px;
+    border-radius: 13px;
+    background: #f7f8f3;
+    border: 1px solid #edf0e9;
+}
+
+.card-mini-stat strong {
+    display: block;
+    font-size: 19px;
+    color: #315b3d;
+}
+
+.card-mini-stat span {
+    display: block;
+    font-size: 10px;
+    color: #849087;
+    margin-top: 4px;
+}
+
+/* EMPTY */
+
+.memory-empty {
+    color: #89958a;
+    font-size: 13px;
+    padding: 20px;
+    text-align: center;
+    background: #f8f9f5;
+    border-radius: 14px;
+}
+
+/* CHALLENGE */
+
+.memory-challenge-panel p {
+    color: #7a887d;
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 10px 0 20px;
+}
+
+.challenge-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.challenge-form select {
+    flex: 1;
+    min-width: 220px;
+    max-width: 400px;
+    padding: 12px 14px;
+    border: 1px solid #dce5d9;
+    border-radius: 11px;
+    background: #fafbf8;
+    color: #304737;
+    outline: none;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 760px) {
+    .memory-orbit {
+        opacity: .2;
+        right: -35px;
+    }
+
+    .memory-hero {
+        padding: 27px;
+    }
+
+    .memory-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .memory-tools {
+        grid-template-columns: 1fr;
+    }
+
+    .flashcard-controls {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 480px) {
+    .memory-hero h2 {
+        font-size: 26px;
+    }
+
+    .flashcard-panel,
+    .memory-challenge-panel {
+        padding: 18px;
+    }
+
+    .flashcard-face {
+        padding: 22px;
+    }
+
+    .card-stage,
+    .flashcard-flipper,
+    .flashcard-face {
+        min-height: 350px;
+    }
+
+    .card-mini-stats {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+
+
+<div class="memory-page">
+
+    <!-- HERO -->
+
+    <section class="memory-hero">
+        <div class="memory-hero-content">
+            <div class="memory-eyebrow">Your personal practice space</div>
+
+            <h2>Learn it. Flip it. Remember it.</h2>
+
+            <p>
+                Turn learning into an experience. Explore concepts through
+                interactive flashcards, discover practical examples,
+                and challenge your memory one card at a time.
+            </p>
+        </div>
+
+        <div class="memory-orbit">
+            <span>🧠</span>
+        </div>
+    </section>
+
+
+    <!-- STATS -->
+
+    <section class="memory-stats">
+
+        <div class="memory-stat-card">
+            <div class="memory-stat-label">QUIZ ATTEMPTS</div>
+            <div class="memory-stat-value">{{ attempts }}</div>
+        </div>
+
+        <div class="memory-stat-card">
+            <div class="memory-stat-label">AVERAGE SCORE</div>
+            <div class="memory-stat-value">{{ average_score }}%</div>
+        </div>
+
+        <div class="memory-stat-card">
+            <div class="memory-stat-label">AVAILABLE TOPICS</div>
+            <div class="memory-stat-value">{{ topics|length }}</div>
+        </div>
+
+    </section>
+
+
+    <!-- PRACTICE COLLECTION -->
+
+    <section>
+
+        <div class="memory-section-heading">
+            <div>
+                <h3>Practice Collection</h3>
+                <p>Choose an activity and make your learning stronger.</p>
+            </div>
+        </div>
+
+        <div class="memory-tools">
+
+            <div class="memory-tool-card">
+                <div class="memory-tool-icon">🗂️</div>
+
+                <h4>Flashcard Studio</h4>
+
+                <p>
+                    Explore a larger collection of concepts, flip cards,
+                    discover examples and track your learning progress.
+                </p>
+
+                <a class="memory-tool-action"
+                   onclick="openFlashcards()">
+                    Explore flashcards →
+                </a>
+            </div>
+
+            <div class="memory-tool-card">
+                <div class="memory-tool-icon">🎯</div>
+
+                <h4>Memory Challenge</h4>
+
+                <p>
+                    Test your understanding with topic-based questions
+                    and see how well you remember what you learned.
+                </p>
+
+                <a href="{{ url_for('memory_challenge') }}" class="memory-tool-action">
+                    Start challenge →
+                </a>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FLASHCARD STUDIO -->
+
+    <section class="flashcard-panel" id="flashcardPanel">
+
+        <div class="flashcard-header">
+            <div>
+                <h3>✨ Flashcard Studio</h3>
+                <p style="color:#879287;font-size:12px;margin-top:6px;">
+                    Flip, explore and master every concept.
+                </p>
+            </div>
+
+            <button class="memory-close-btn" onclick="closeFlashcards()">
+                ✕ Close
+            </button>
+        </div>
+
+
+        <!-- TOPIC AND SEARCH -->
+
+        <div class="flashcard-controls">
+
+            <select id="flashcardTopic"
+                    class="flashcard-select"
+                    onchange="loadFlashcards()">
+
+                <option value="">Select a topic</option>
+
+                {% for topic in topics %}
+                    <option value="{{ topic }}">{{ topic }}</option>
+                {% endfor %}
+
+            </select>
+
+            <input type="text"
+                   id="flashcardSearch"
+                   class="flashcard-search"
+                   placeholder="🔎 Search concepts..."
+                   oninput="searchFlashcards()">
+
+        </div>
+
+
+        <!-- FILTERS -->
+
+        <div class="flashcard-filters">
+
+            <button class="filter-chip active"
+                    data-filter="all"
+                    onclick="setFilter('all', this)">
+                All cards
+            </button>
+
+            <button class="filter-chip"
+                    data-filter="known"
+                    onclick="setFilter('known', this)">
+                ✓ Known
+            </button>
+
+            <button class="filter-chip"
+                    data-filter="practice"
+                    onclick="setFilter('practice', this)">
+                ↻ Need practice
+            </button>
+
+        </div>
+
+
+        <div id="flashcardContent">
+
+            <div class="memory-empty">
+                🧠 Select a topic to explore your flashcards.
+            </div>
+
+        </div>
+
+    </section>
+
+
+</div>
+
+
+<script>
+
+/* =========================================
+   ORIGINAL CONCEPT DATA FROM FLASK
+========================================= */
+
+const originalConceptData = {{ concepts_data | tojson }};
+
+
+/* =========================================
+   ADDITIONAL CONCEPT COLLECTION
+   These cards expand the existing topic decks.
+========================================= */
+
+const extraConcepts = {
+
+    python: [
+        ["What is a variable?", "A variable stores a value that can be used later.", "Example: age = 20", "Variables give names to stored data."],
+        ["What is a data type?", "A data type defines the kind of value stored.", "Examples: int, float, str, bool", "Different data types support different operations."],
+        ["What is type casting?", "Type casting converts a value from one data type to another.", "Example: int('25')", "Use conversion functions when a different type is required."],
+        ["What is a tuple?", "A tuple is an ordered, immutable collection.", "Example: colors = ('red', 'blue')", "Tuple values cannot be changed after creation."],
+        ["What is a set?", "A set stores unique values without a fixed order.", "Example: {1, 2, 3}", "Sets automatically remove duplicate values."],
+        ["What is a dictionary?", "A dictionary stores data using key-value pairs.", "Example: {'name': 'Sam'}", "Use keys to retrieve associated values."],
+        ["What is list slicing?", "Slicing extracts a portion of a sequence.", "Example: nums[1:4]", "The ending index is excluded."],
+        ["What does break do?", "break immediately terminates the current loop.", "Example: if i == 3: break", "Use it when a stopping condition is reached."],
+        ["What does continue do?", "continue skips the current iteration and moves to the next.", "Example: if i == 2: continue", "It does not terminate the entire loop."],
+        ["What is a lambda function?", "A lambda is a small anonymous function.", "Example: square = lambda x: x*x", "Useful for short expressions."],
+        ["What is recursion?", "Recursion occurs when a function calls itself.", "Example: factorial(n) calls factorial(n-1)", "A base condition prevents infinite recursion."],
+        ["What is exception handling?", "It manages errors without abruptly stopping a program.", "Example: try: ... except: ...", "Use specific exceptions whenever possible."],
+        ["What is a module?", "A module is a Python file containing reusable code.", "Example: import math", "Modules help organize and reuse functionality."],
+        ["What is a class?", "A class is a blueprint for creating objects.", "Example: class Student: pass", "Objects are created from classes."],
+        ["What is inheritance?", "Inheritance allows one class to reuse another class's features.", "Example: class Dog(Animal)", "It supports code reuse and class relationships."],
+        ["What is encapsulation?", "Encapsulation groups data and methods inside a class.", "Example: self.name", "It helps organize and protect object data."],
+        ["What is a constructor?", "A constructor initializes an object when it is created.", "Python uses __init__().", "It prepares an object with initial values."],
+        ["What is a comprehension?", "A comprehension creates a collection using a compact expression.", "Example: [x*x for x in range(5)]", "It can make collection creation concise."],
+        ["What is the difference between == and is?", "== compares values; is checks object identity.", "Example: a == b", "Equal values do not always mean identical objects."],
+        ["What is a file handler?", "File handling reads or writes data in files.", "Example: open('data.txt', 'r')", "Use with open() to manage files safely."]
+    ],
+
+    java: [
+        ["What is the JVM?", "JVM executes Java bytecode.", "Java source → bytecode → JVM", "It enables Java bytecode to run on different platforms."],
+        ["What is the JDK?", "JDK provides tools to develop Java applications.", "Includes compiler and JRE components.", "Developers use it to write and compile Java programs."],
+        ["What is the JRE?", "JRE provides the environment needed to run Java programs.", "It includes JVM and supporting libraries.", "It is mainly for running Java applications."],
+        ["What is a constructor?", "A constructor initializes a newly created object.", "Example: Student() {}", "Its name matches the class name."],
+        ["What is method overloading?", "Multiple methods share a name but have different parameters.", "Example: add(int,int), add(double,double)", "It is compile-time polymorphism."],
+        ["What is method overriding?", "A subclass provides its own version of an inherited method.", "Use @Override.", "It supports runtime polymorphism."],
+        ["What is inheritance?", "A class can acquire accessible features from another class.", "Example: class Dog extends Animal", "It supports reuse and specialization."],
+        ["What is an interface?", "An interface defines a contract that implementing classes follow.", "Example: class A implements Runnable", "It supports abstraction and flexible design."],
+        ["What is an abstract class?", "An abstract class cannot be instantiated directly.", "Example: abstract class Shape", "It can contain abstract and concrete methods."],
+        ["What is encapsulation?", "Encapsulation combines data and methods while controlling access.", "Use private fields and public methods.", "It protects object state."],
+        ["What is polymorphism?", "Polymorphism allows one interface to represent different behaviours.", "Example: overridden methods", "It makes programs more flexible."],
+        ["What is the final keyword?", "final prevents reassignment, overriding or inheritance depending on usage.", "final int MAX = 100;", "Its effect depends on where it is applied."],
+        ["What is a static variable?", "A static variable belongs to the class, not each object.", "Example: static int count;", "All instances share the same class variable."],
+        ["What is an ArrayList?", "ArrayList is a resizable list implementation.", "Example: ArrayList<Integer> nums", "It grows and shrinks as elements are added or removed."],
+        ["What is a HashMap?", "HashMap stores key-value pairs.", "Example: map.put('id', 10)", "Keys are unique."],
+        ["What is exception handling?", "It handles runtime problems using try, catch and finally.", "try { } catch(Exception e) { }", "It helps manage unexpected situations."],
+        ["What is a package?", "A package groups related Java classes and interfaces.", "Example: import java.util.*;", "It organizes code and avoids naming conflicts."],
+        ["What is the this keyword?", "this refers to the current object.", "Example: this.name = name;", "It distinguishes instance fields from parameters."],
+        ["What is the super keyword?", "super refers to the immediate parent class.", "Example: super.display();", "It accesses parent constructors and members."],
+        ["What is garbage collection?", "Garbage collection automatically reclaims eligible unused memory.", "Managed by the JVM.", "It reduces manual memory management."]
+    ],
+
+    sql: [
+        ["What is a primary key?", "A primary key uniquely identifies each row.", "Example: student_id", "Primary key values cannot be NULL."],
+        ["What is a foreign key?", "A foreign key links one table to another.", "Example: department_id", "It helps maintain referential integrity."],
+        ["What is a unique constraint?", "It prevents duplicate values in a column or column group.", "Example: UNIQUE(email)", "It enforces uniqueness."],
+        ["What is NOT NULL?", "NOT NULL prevents a column from storing NULL values.", "Example: name VARCHAR(50) NOT NULL", "It requires a value for that column."],
+        ["What is GROUP BY?", "GROUP BY groups rows with matching values.", "Example: GROUP BY department", "It is commonly used with aggregate functions."],
+        ["What is ORDER BY?", "ORDER BY sorts query results.", "Example: ORDER BY marks DESC", "ASC sorts ascending; DESC sorts descending."],
+        ["What is HAVING?", "HAVING filters grouped results.", "Example: HAVING COUNT(*) > 2", "It is commonly used after GROUP BY."],
+        ["What is an INNER JOIN?", "INNER JOIN returns rows with matching values in both tables.", "SELECT * FROM A INNER JOIN B ON A.id=B.id", "Only matching rows are returned."],
+        ["What is a LEFT JOIN?", "LEFT JOIN keeps all left-table rows and matching right-table rows.", "SELECT * FROM A LEFT JOIN B ON A.id=B.id", "Unmatched right-side values appear as NULL."],
+        ["What is a RIGHT JOIN?", "RIGHT JOIN keeps all right-table rows and matching left-table rows.", "SELECT * FROM A RIGHT JOIN B ON A.id=B.id", "Unmatched left-side values appear as NULL."],
+        ["What is a subquery?", "A subquery is a query nested inside another SQL query.", "SELECT * FROM students WHERE marks > (SELECT AVG(marks) FROM students)", "It uses the result of an inner query."],
+        ["What is an index?", "An index helps the database locate rows more efficiently.", "CREATE INDEX idx_name ON students(name);", "Indexes can improve reads but add storage and write overhead."],
+        ["What is normalization?", "Normalization organizes data to reduce redundancy.", "Example: separating students and departments.", "It improves data consistency."],
+        ["What is a transaction?", "A transaction is a logical unit of database work.", "BEGIN; UPDATE ...; COMMIT;", "Transactions help maintain reliable data changes."],
+        ["What is COMMIT?", "COMMIT permanently saves the current transaction changes.", "COMMIT;", "It completes a transaction successfully."],
+        ["What is ROLLBACK?", "ROLLBACK undoes uncommitted transaction changes.", "ROLLBACK;", "It can restore the previous transaction state."],
+        ["What is DISTINCT?", "DISTINCT removes duplicate rows from query results.", "SELECT DISTINCT city FROM students;", "It returns unique selected values."],
+        ["What is COUNT()?", "COUNT() returns the number of matching rows or values.", "SELECT COUNT(*) FROM students;", "It is an aggregate function."],
+        ["What is DELETE?", "DELETE removes selected rows from a table.", "DELETE FROM students WHERE id=5;", "Use WHERE carefully to avoid deleting unintended rows."],
+        ["What is ALTER TABLE?", "ALTER TABLE changes a table's structure.", "ALTER TABLE students ADD email VARCHAR(100);", "It can add or modify table columns."]
+    ],
+
+    html: [
+        ["What is HTML?", "HTML structures the content of web pages.", "Example: <h1>Hello</h1>", "It uses elements and tags."],
+        ["What is a semantic element?", "A semantic element describes the meaning of its content.", "Examples: header, nav, main, footer", "It improves accessibility and document structure."],
+        ["What is an attribute?", "An attribute provides extra information about an HTML element.", "Example: href='page.html'", "Attributes are written in opening tags."],
+        ["What is a hyperlink?", "A hyperlink connects one resource to another.", "Example: <a href='home.html'>Home</a>", "The anchor element creates links."],
+        ["What is an image element?", "The img element embeds an image in a page.", "Example: <img src='photo.jpg' alt='Photo'>", "Alt text improves accessibility."],
+        ["What is a form?", "A form collects user input.", "Example: <form> ... </form>", "Inputs and buttons are commonly placed inside forms."],
+        ["What is the difference between id and class?", "An id identifies one element; a class can be reused.", "id='header', class='card'", "CSS and JavaScript can select both."],
+        ["What is the purpose of alt text?", "Alt text describes an image when it cannot be viewed.", "Example: alt='Company logo'", "It supports screen readers and fallback display."],
+        ["What is the viewport meta tag?", "It helps pages adapt to mobile screen widths.", "width=device-width, initial-scale=1", "It is important for responsive layouts."],
+        ["What is the DOM?", "The DOM represents a document as a tree of objects.", "JavaScript can access document elements.", "It allows scripts to update page content."]
+    ],
+
+    css: [
+        ["What is CSS?", "CSS controls the visual presentation of web pages.", "Example: color: green;", "It styles HTML elements."],
+        ["What is the box model?", "The box model includes content, padding, border and margin.", "Content → Padding → Border → Margin", "It explains element sizing and spacing."],
+        ["What is Flexbox?", "Flexbox arranges items along a one-dimensional layout.", "display: flex;", "It simplifies alignment and distribution."],
+        ["What is CSS Grid?", "Grid creates two-dimensional row and column layouts.", "display: grid;", "It is useful for complex page layouts."],
+        ["What is a pseudo-class?", "A pseudo-class selects an element in a particular state.", "Example: button:hover", "It can style interaction states."],
+        ["What is a media query?", "A media query applies styles based on device conditions.", "@media (max-width: 600px)", "It supports responsive design."],
+        ["What is position: absolute?", "It positions an element relative to its nearest positioned ancestor.", "position: absolute;", "It is removed from normal document flow."],
+        ["What is z-index?", "z-index controls the stacking order of positioned elements.", "z-index: 10;", "Higher stacking values generally appear above lower ones."],
+        ["What is specificity?", "Specificity determines which CSS selector wins.", "Inline > ID > Class > Element", "More specific matching selectors take priority."],
+        ["What is a CSS transition?", "A transition animates property changes over time.", "transition: all .3s ease;", "It creates smoother visual interactions."]
+    ],
+
+    javascript: [
+        ["What is JavaScript?", "JavaScript adds behaviour and interactivity to web pages.", "Example: console.log('Hello');", "It can run in browsers and server environments."],
+        ["What is a variable?", "A variable stores a value for later use.", "let score = 90;", "Use let or const for modern JavaScript."],
+        ["What is the difference between let and const?", "let can be reassigned; const cannot be reassigned.", "let x = 1; const y = 2;", "const does not make object contents immutable."],
+        ["What is an array?", "An array stores an ordered collection of values.", "Example: [10, 20, 30]", "Array indexes start at zero."],
+        ["What is an object?", "An object stores properties as key-value pairs.", "Example: {name: 'Sam'}", "Objects represent structured data."],
+        ["What is a callback?", "A callback is a function passed to another function.", "setTimeout(() => {}, 1000);", "It can run after another operation."],
+        ["What is a Promise?", "A Promise represents the eventual result of an asynchronous operation.", "Promise.resolve('Done')", "It can be pending, fulfilled or rejected."],
+        ["What is async/await?", "async/await provides a readable way to work with Promises.", "const data = await fetch(url);", "Use try/catch to handle errors."],
+        ["What is the DOM?", "The DOM represents HTML as a tree of objects.", "document.querySelector('h1')", "JavaScript can read and update page elements."],
+        ["What is an event listener?", "An event listener runs a function when an event occurs.", "button.addEventListener('click', fn)", "It responds to user interactions."]
+    ]
+
+};
+
+
+/* =========================================
+   FLASHCARD STATE
+========================================= */
+
+let flashcards = [];
+let visibleCards = [];
+let cardIndex = 0;
+let activeFilter = "all";
+let revealed = false;
+
+let cardProgress = {};
+let currentTopic = "";
+
+
+/* =========================================
+   BUILD THE COMPLETE DECK
+========================================= */
+
+function buildDeck(topic) {
+
+    const original = Array.isArray(originalConceptData[topic])
+        ? originalConceptData[topic]
+        : [];
+
+    let cards = original.map((card, index) => ({
+        id: "original-" + index,
+        name: card.name || "Concept " + (index + 1),
+        description: card.description || "",
+        content: card.content || card.description || "",
+        category: "Core concept",
+        example: "",
+        takeaway: "",
+        source: "original"
+    }));
+
+    const normalizedTopic = topic.toLowerCase();
+
+    const category = Object.keys(extraConcepts).find(key =>
+        normalizedTopic.includes(key)
+    );
+
+    if (category) {
+
+        const additional = extraConcepts[category].map((item, index) => ({
+            id: "extra-" + category + "-" + index,
+            name: item[0],
+            description: item[1],
+            content: item[1],
+            category: "Extra concept",
+            example: item[2],
+            takeaway: item[3],
+            source: "extra"
+        }));
+
+        const existingNames = new Set(
+            cards.map(card => card.name.toLowerCase())
+        );
+
+        additional.forEach(card => {
+            if (!existingNames.has(card.name.toLowerCase())) {
+                cards.push(card);
+            }
+        });
+    }
+
+    return cards;
+}
+
+
+/* =========================================
+   OPEN AND CLOSE
+========================================= */
+
+function openFlashcards() {
+
+    const panel = document.getElementById("flashcardPanel");
+
+    panel.style.display = "block";
+
+    panel.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+    const topicSelect = document.getElementById("flashcardTopic");
+
+    if (!topicSelect.value && topicSelect.options.length > 1) {
+        topicSelect.selectedIndex = 1;
+        loadFlashcards();
+    }
+}
+
+
+function closeFlashcards() {
+
+    document.getElementById("flashcardPanel").style.display = "none";
+
+}
+
+
+/* =========================================
+   LOAD CARDS
+========================================= */
+
+function loadFlashcards() {
+
+    currentTopic = document.getElementById("flashcardTopic").value;
+
+    cardIndex = 0;
+    revealed = false;
+    activeFilter = "all";
+
+    document.getElementById("flashcardSearch").value = "";
+
+    document.querySelectorAll(".filter-chip").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.filter === "all"
+        );
+    });
+
+    if (!currentTopic) {
+
+        flashcards = [];
+        visibleCards = [];
+
+        document.getElementById("flashcardContent").innerHTML =
+            '<div class="memory-empty">Select a topic to explore your flashcards.</div>';
+
+        return;
+    }
+
+    flashcards = buildDeck(currentTopic);
+
+    visibleCards = [...flashcards];
+
+    if (!flashcards.length) {
+
+        document.getElementById("flashcardContent").innerHTML =
+            '<div class="memory-empty">No concepts available for this topic yet.</div>';
+
+        return;
+    }
+
+    renderCard();
+}
+
+
+/* =========================================
+   PROGRESS STORAGE
+========================================= */
+
+function getTopicProgress() {
+
+    if (!cardProgress[currentTopic]) {
+        cardProgress[currentTopic] = {};
+    }
+
+    return cardProgress[currentTopic];
+}
+
+
+function getCardStatus(card) {
+
+    const progress = getTopicProgress();
+
+    return progress[card.id] || "unseen";
+}
+
+
+function setCardStatus(card, status) {
+
+    const progress = getTopicProgress();
+
+    progress[card.id] = status;
+}
+
+
+/* =========================================
+   FILTER CARDS
+========================================= */
+
+function setFilter(filter, button) {
+
+    activeFilter = filter;
+
+    document.querySelectorAll(".filter-chip").forEach(item => {
+        item.classList.remove("active");
+    });
+
+    button.classList.add("active");
+
+    applyFilters();
+}
+
+
+function searchFlashcards() {
+
+    applyFilters();
+
+}
+
+
+function applyFilters() {
+
+    const search = document.getElementById("flashcardSearch")
+        .value.toLowerCase()
+        .trim();
+
+    visibleCards = flashcards.filter(card => {
+
+        const status = getCardStatus(card);
+
+        const matchesFilter =
+            activeFilter === "all" ||
+            (activeFilter === "known" && status === "known") ||
+            (activeFilter === "practice" && status === "practice");
+
+        const matchesSearch =
+            card.name.toLowerCase().includes(search) ||
+            card.description.toLowerCase().includes(search);
+
+        return matchesFilter && matchesSearch;
+
+    });
+
+    cardIndex = 0;
+    revealed = false;
+
+    renderCard();
+}
+
+
+/* =========================================
+   CARD RENDERING
+========================================= */
+
+function renderCard() {
+
+    const container = document.getElementById("flashcardContent");
+
+    if (!visibleCards.length) {
+
+        container.innerHTML = `
+            <div class="memory-empty">
+                No cards found in this selection. Try another filter or search.
+            </div>
+        `;
+
+        return;
+    }
+
+    if (cardIndex >= visibleCards.length) {
+        cardIndex = 0;
+    }
+
+    const card = visibleCards[cardIndex];
+
+    const status = getCardStatus(card);
+
+    const total = flashcards.length;
+
+    const known = flashcards.filter(card =>
+        getCardStatus(card) === "known"
+    ).length;
+
+    const practice = flashcards.filter(card =>
+        getCardStatus(card) === "practice"
+    ).length;
+
+    const progress = total
+        ? Math.round((known / total) * 100)
+        : 0;
+
+    const cardNumber = cardIndex + 1;
+
+    const example = card.example ||
+        findPractical(currentTopic, card).example;
+
+    const takeaway = card.takeaway ||
+        findPractical(currentTopic, card).working;
+
+    const statusText =
+        status === "known" ? "✓ Known" :
+        status === "practice" ? "↻ Practise again" :
+        "New card";
+
+    container.innerHTML = `
+
+        <div class="deck-summary">
+            <span>
+                <strong>${escapeHTML(currentTopic)}</strong>
+                &nbsp;·&nbsp; ${total} concepts available
+            </span>
+
+            <span>
+                Card <strong>${cardNumber}</strong> of ${visibleCards.length}
+            </span>
+        </div>
+
+
+        <div class="card-stage">
+
+            <div class="flashcard-flipper ${revealed ? "flipped" : ""}"
+                 id="flashcardFlipper"
+                 onclick="flipCard()">
+
+                <div class="flashcard-face flashcard-front">
+
+                    <div class="card-decoration">✦</div>
+
+                    <div class="card-side-label">
+                        YOUR QUESTION
+                    </div>
+
+                    <div class="card-category">
+                        ${escapeHTML(card.category)}
+                    </div>
+
+                    <div class="card-question">
+                        ${escapeHTML(card.name)}
+                    </div>
+
+                    <div class="card-hint">
+                        Tap anywhere on the card to reveal the answer ↗
+                    </div>
+
+                </div>
+
+
+                <div class="flashcard-face flashcard-back">
+
+                    <div class="card-decoration">✧</div>
+
+                    <div class="card-side-label">
+                        CONCEPT EXPLAINED
+                    </div>
+
+                    <div class="card-category">
+                        ${statusText}
+                    </div>
+
+                    <div class="card-question">
+                        ${escapeHTML(card.content || card.description)}
+                    </div>
+
+                    ${example ? `
+                        <div class="card-example">
+                            <strong>💡 Example</strong>
+                            <br>
+                            ${escapeHTML(example)}
+                        </div>
+                    ` : ""}
+
+                    <div class="card-hint">
+                        Tap the card again to see the question ↗
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="flashcard-actions">
+
+            <button class="memory-btn memory-btn-primary"
+                    onclick="flipCard(); event.stopPropagation();">
+                ${revealed ? "↩ Show question" : "✨ Reveal answer"}
+            </button>
+
+            <button class="memory-btn memory-btn-success"
+                    onclick="markCard('known'); event.stopPropagation();">
+                ✓ I know this
+            </button>
+
+            <button class="memory-btn memory-btn-warning"
+                    onclick="markCard('practice'); event.stopPropagation();">
+                ↻ Practise again
+            </button>
+
+        </div>
+
+
+        <div class="flashcard-actions">
+
+            <button class="memory-btn memory-btn-light"
+                    onclick="previousCard()"
+                    ${cardIndex === 0 ? "disabled" : ""}>
+                ← Previous
+            </button>
+
+            <button class="memory-btn memory-btn-light"
+                    onclick="shuffleCards()">
+                🔀 Shuffle
+            </button>
+
+            <button class="memory-btn memory-btn-light"
+                    onclick="nextCard()">
+                Next →
+            </button>
+
+        </div>
+
+
+        <div class="flashcard-progress">
+
+            <div class="flashcard-progress-info">
+                <span>Deck mastery</span>
+                <strong>${progress}%</strong>
+            </div>
+
+            <div class="flashcard-progress-track">
+                <div class="flashcard-progress-fill"
+                     style="width:${progress}%;">
+                </div>
+            </div>
+
+        </div>
+
+
+        <div class="card-mini-stats">
+
+            <div class="card-mini-stat">
+                <strong>${total}</strong>
+                <span>Total concepts</span>
+            </div>
+
+            <div class="card-mini-stat">
+                <strong>${known}</strong>
+                <span>Mastered</span>
+            </div>
+
+            <div class="card-mini-stat">
+                <strong>${practice}</strong>
+                <span>Need practice</span>
+            </div>
+
+        </div>
+
+    `;
+
+}
+
+
+/* =========================================
+   FLIP ANIMATION
+========================================= */
+
+function flipCard() {
+
+    if (!visibleCards.length) return;
+
+    revealed = !revealed;
+
+    const flipper = document.getElementById("flashcardFlipper");
+
+    if (flipper) {
+        flipper.classList.toggle("flipped", revealed);
+    }
+
+}
+
+
+/* =========================================
+   MARK CARD
+========================================= */
+
+function markCard(status) {
+
+    if (!visibleCards.length) return;
+
+    const card = visibleCards[cardIndex];
+
+    setCardStatus(card, status);
+
+    const oldIndex = cardIndex;
+
+    renderCard();
+
+    if (status === "known") {
+
+        showCardFeedback("Great job! Concept mastered 🎉");
+
+    } else {
+
+        showCardFeedback("No worries! Practise makes progress 💪");
+
+    }
+
+    if (oldIndex < visibleCards.length - 1) {
+        cardIndex = oldIndex + 1;
+    } else {
+        cardIndex = 0;
+    }
+
+    revealed = false;
+
+    renderCard();
+
+}
+
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+function nextCard() {
+
+    if (!visibleCards.length) return;
+
+    if (cardIndex < visibleCards.length - 1) {
+        cardIndex++;
+    } else {
+        cardIndex = 0;
+    }
+
+    revealed = false;
+
+    renderCard();
+
+}
+
+
+function previousCard() {
+
+    if (!visibleCards.length) return;
+
+    if (cardIndex > 0) {
+        cardIndex--;
+    } else {
+        cardIndex = visibleCards.length - 1;
+    }
+
+    revealed = false;
+
+    renderCard();
+
+}
+
+
+/* =========================================
+   SHUFFLE
+========================================= */
+
+function shuffleCards() {
+
+    for (let i = visibleCards.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [visibleCards[i], visibleCards[j]] =
+            [visibleCards[j], visibleCards[i]];
+
+    }
+
+    cardIndex = 0;
+    revealed = false;
+
+    renderCard();
+
+    showCardFeedback("Cards shuffled! Let's go 🎲");
+
+}
+
+
+/* =========================================
+   PRACTICAL EXAMPLES
+========================================= */
+
+function findPractical(topic, card) {
+
+    const topicName = (topic || "").toLowerCase();
+    const cardName = (card.name || "").toLowerCase();
+
+    const practicalExamples = {
+
+        python: {
+            list: "numbers = [10, 20, 30]\nprint(numbers[0])",
+            loop: "for i in range(1, 4):\n    print(i)",
+            function: "def greet():\n    print('Hello')\n\ngreet()",
+            dictionary: "student = {'name': 'Sam'}\nprint(student['name'])"
+        },
+
+        java: {
+            array: "int[] numbers = {10, 20, 30};\nSystem.out.println(numbers[0]);",
+            loop: "for(int i = 1; i <= 3; i++) {\n    System.out.println(i);\n}",
+            method: "static void greet() {\n    System.out.println(\"Hello\");\n}"
+        },
+
+        sql: {
+            select: "SELECT * FROM students;",
+            where: "SELECT * FROM students WHERE marks > 80;",
+            join: "SELECT * FROM A INNER JOIN B ON A.id = B.id;"
+        },
+
+        html: {
+            form: "<form>\n  <input type='text'>\n  <button>Submit</button>\n</form>",
+            image: "<img src='photo.jpg' alt='Sample photo'>",
+            hyperlink: "<a href='home.html'>Open Home</a>"
+        },
+
+        css: {
+            flexbox: "display: flex;\njustify-content: center;\nalign-items: center;",
+            grid: "display: grid;\ngrid-template-columns: repeat(2, 1fr);",
+            transition: "button {\n  transition: all .3s ease;\n}"
+        },
+
+        javascript: {
+            function: "function greet() {\n  console.log('Hello');\n}\ngreet();",
+            array: "const numbers = [10, 20, 30];\nconsole.log(numbers[0]);",
+            event: "button.addEventListener('click', () => {\n  alert('Hello!');\n});"
+        }
+
+    };
+
+    const category = Object.keys(practicalExamples).find(key =>
+        topicName.includes(key)
+    );
+
+    if (category) {
+
+        const examples = practicalExamples[category];
+
+        const matchingKey = Object.keys(examples).find(key =>
+            cardName.includes(key)
+        );
+
+        if (matchingKey) {
+
+            return {
+                example: examples[matchingKey],
+                working: "Try changing the values and observe how the result changes."
+            };
+
+        }
+
+    }
+
+    return {
+        example: "Try creating a small practical example using this concept.",
+        working: "Understand the definition, identify its main parts and practise applying it."
+    };
+
+}
+
+
+/* =========================================
+   FEEDBACK
+========================================= */
+
+function showCardFeedback(message) {
+
+    let feedback = document.getElementById("cardFeedback");
+
+    if (!feedback) {
+
+        feedback = document.createElement("div");
+
+        feedback.id = "cardFeedback";
+
+        feedback.style.cssText = `
+            position:fixed;
+            bottom:25px;
+            right:25px;
+            z-index:9999;
+            background:#315b3d;
+            color:white;
+            padding:13px 20px;
+            border-radius:13px;
+            font-size:13px;
+            font-weight:700;
+            box-shadow:0 8px 25px rgba(0,0,0,.15);
+            transition:opacity .3s;
+        `;
+
+        document.body.appendChild(feedback);
+
+    }
+
+    feedback.textContent = message;
+    feedback.style.opacity = "1";
+
+    clearTimeout(feedback.timer);
+
+    feedback.timer = setTimeout(() => {
+        feedback.style.opacity = "0";
+    }, 2200);
+
+}
+
+
+/* =========================================
+   HTML ESCAPING
+========================================= */
+
+function escapeHTML(value) {
+
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+}
+
+</script>
+
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Challenge Result | LearnQuest AI{% endblock %}
+{% block content %}
+
+<div class="result-container">
+    <span class="eyebrow">CHALLENGE COMPLETED</span>
+    <div class="result-circle">
+        <strong>{{ percentage }}%</strong>
+        <span>Your Score</span>
+    </div>
+
+    <h1>{{ score }} / {{ total }} Correct</h1>
+    <p>{{ message }}</p>
+
+    <div class="panel result-details">
+        <h2>Answer Review</h2>
+        {% for item in results %}
+        <div class="review-item">
+            <h3>{{ loop.index }}. {{ item.question }}</h3>
+            <p>Your answer: {{ item.selected }}</p>
+            <p>Correct answer: <strong>{{ item.answer }}</strong></p>
+            <small>{{ item.explanation }}</small>
+        </div>
+        {% endfor %}
+    </div>
+
+    <a href="{{ url_for('quiz', topic=topic) }}" class="btn btn-primary">Try Again ↗</a>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline">Dashboard</a>
+</div>
+
+{% endblock %}
