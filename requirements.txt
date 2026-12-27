@@ -1,3 +1,4 @@
+
 Flask
 Flask-SQLAlchemy
 python-dotenv
@@ -5,3 +6,6 @@ google-genai
 PyMuPDF
 Werkzeug
 Flask-Login
+requests
+gunicorn
+psycopg[binary]
